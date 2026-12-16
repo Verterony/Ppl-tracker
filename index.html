@@ -1,2070 +1,1104 @@
-import React, { useState, useEffect, useMemo, useRef } from 'react';
-import {
-  Dumbbell,
-  TrendingUp,
-  Scale,
-  History,
-  Download,
-  Upload,
-  RotateCcw,
-  CheckCircle2,
-  AlertTriangle,
-  Plus,
-  Trash2,
-  Activity,
-  ChevronRight,
-  BarChart3,
-  Flame,
-  Calendar,
-  Award,
-  ArrowUpRight,
-  Minus,
-  Brain,
-  Trophy,
-  Sparkles,
-  Target,
-  Check,
-  Timer,
-  Play,
-  Pause
-} from 'lucide-react';
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HypertrophyOS — PPL</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 64px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 14px; }
+    header {
+      background: #0b1120;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: #fff; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #6366f1; display: inline-block; }
+    .sub-brand { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: #4f46e5; border-color: #6366f1; color: #fff; padding: 9px 14px; font-size: 13px; border-radius: 10px; }
+    .btn-emerald { background: #059669; border-color: #10b981; color: #fff; padding: 9px 14px; font-size: 13px; border-radius: 10px; }
+    .btn-danger { background: #3f141e; border-color: #881337; color: #fda4af; }
+    .btn-timer-active { background: #4f46e5; border-color: #818cf8; color: #fff; }
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #94a3b8;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: #a5b4fc;
+      border-bottom-color: #6366f1;
+      background: rgba(99, 102, 241, 0.08);
+    }
+    .banner {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .timer-bar {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: #a5b4fc;
+      min-width: 64px;
+    }
+    .timer-display.done { color: #34d399; }
+    .momentum-banner {
+      background: linear-gradient(135deg, #171e38 0%, #0f172a 60%, #0d2622 100%);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .score-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #a5b4fc;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0 18px 0;
+    }
+    .split-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      color: #f1f5f9;
+    }
+    .split-card.active {
+      background: #1e293b;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px #6366f1;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .ex-meta { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+    .ex-title { font-size: 16px; font-weight: 700; color: #fff; }
+    select, input {
+      background: #090d16;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    select.ex-select { width: 100%; max-width: 440px; font-size: 14px; font-weight: 700; }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .badge-indigo { background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.4); color: #a5b4fc; }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .badge-red { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+    .guidance {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .guidance p { color: #94a3b8; margin-top: 4px; }
+    .guidance .note { color: #64748b; font-style: italic; }
+    .set-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr 68px 32px;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .set-header {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+    .set-row input, .set-row select { width: 100%; padding: 7px 6px; font-size: 14px; }
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .kpi-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .kpi-box {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 11px; color: #94a3b8; }
+    .kpi-val { font-size: 18px; font-weight: 800; color: #fff; margin-top: 3px; }
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      border-radius: 999px;
+    }
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .ach-card {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .ach-card.unlocked {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+    .ach-card.locked { opacity: 0.72; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 14px; }
+    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #1e293b; }
+    th { color: #94a3b8; font-weight: 600; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: 18px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: #064e3b;
+      border: 1px solid #10b981;
+      color: #ecfdf5;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 99;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    .toast.error { background: #4c0519; border-color: #f43f5e; color: #ffe4e6; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
 
-// ============================================================================
-// 1. БИБЛИОТЕКА С УПРАЖНЕНИЯ ЗА PUSH / PULL / LEGS (БЕЗ ТРАПЕЦ И ПРАСЕЦ)
-// ============================================================================
+  <script>
+    const EXERCISES_DB = {
+      incline_db_press: { id: "incline_db_press", name: "Incline Dumbbell Bench Press (30°)", category: "Push • Upper Chest", sets: 3, repRange: [8, 10], targetRir: "1–2", step: 2.0, unitNote: "кг (на дъмбел)", notes: "Дълбоко разтягане долу, контролирано пускане (2-3 сек)." },
+      flat_bb_bench: { id: "flat_bb_bench", name: "Flat Barbell Bench Press", category: "Push • Chest Compound", sets: 3, repRange: [6, 10], targetRir: "1–2", step: 2.5, unitNote: "кг (с лоста)", notes: "Стабилна арка и събрани лопатки; спускане до гърдите." },
+      machine_chest_press: { id: "machine_chest_press", name: "Seated Machine Chest Press", category: "Push • Chest", sets: 3, repRange: [8, 12], targetRir: "1–2", step: 2.5, unitNote: "кг", notes: "Висока стабилност; пълна контракция без отлепяне на раменете." },
+      seated_db_ohp: { id: "seated_db_ohp", name: "Seated Dumbbell Shoulder Press", category: "Push • Delts", sets: 3, repRange: [8, 10], targetRir: "1–2", step: 2.0, unitNote: "кг (на дъмбел)", notes: "Облегалка ~75-80°. Бавно пускане и експлозивно избутване." },
+      smith_ohp: { id: "smith_ohp", name: "Smith Machine Shoulder Press", category: "Push • Delts", sets: 3, repRange: [8, 12], targetRir: "1–2", step: 2.5, unitNote: "кг", notes: "Спускане до нивото на брадичката." },
+      pec_deck_fly: { id: "pec_deck_fly", name: "Pec Deck Machine Fly", category: "Push • Chest Isolation", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Максимално разтягане без излишна умора в трицепса." },
+      cable_chest_fly: { id: "cable_chest_fly", name: "Cable Chest Flyes", category: "Push • Chest Isolation", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 1.25, unitNote: "кг (на страна)", notes: "Постоянно напрежение по цялата амплитуда." },
+      db_lateral_raise: { id: "db_lateral_raise", name: "Dumbbell Lateral Raise", category: "Push • Lateral Delts", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 1.0, unitNote: "кг (на дъмбел)", notes: "Перфектна форма и темпо, без люлеене." },
+      cable_lateral_raise: { id: "cable_lateral_raise", name: "Cable Lateral Raise", category: "Push • Lateral Delts", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 1.25, unitNote: "кг", notes: "Максимално съпротивление в разтегната позиция." },
+      overhead_cable_ext_bar: { id: "overhead_cable_ext_bar", name: "Overhead Cable Extension (Straight Bar)", category: "Push • Triceps Long Head", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Прав лост за стабилност; дълбоко разтягане зад врата." },
+      ez_skullcrusher: { id: "ez_skullcrusher", name: "EZ-Bar Skullcrushers", category: "Push • Triceps Long Head", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Спускане зад главата." },
+      cable_pushdown_bar: { id: "cable_pushdown_bar", name: "Cable Pushdown (Short Straight Bar)", category: "Push • Triceps", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Лактите фиксирани до тялото, пълно заключване долу." },
+      cable_pushdown_rope: { id: "cable_pushdown_rope", name: "Cable Rope Pushdown", category: "Push • Triceps", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Разтваряне на въжето в крайната фаза." },
 
-const EXERCISES_DB = {
-  // --- PUSH ---
-  incline_db_press: {
-    id: 'incline_db_press',
-    name: 'Incline Dumbbell Bench Press (30°)',
-    category: 'Push • Upper Chest',
-    sets: 3,
-    repRange: [8, 10],
-    targetRir: '1–2',
-    step: 2.0,
-    unitNote: 'кг (на дъмбел)',
-    notes: 'Дълбоко разтягане в долна точка, контролирано пускане (2–3 сек.).'
-  },
-  flat_bb_bench: {
-    id: 'flat_bb_bench',
-    name: 'Flat Barbell Bench Press',
-    category: 'Push • Chest Compound',
-    sets: 3,
-    repRange: [6, 10],
-    targetRir: '1–2',
-    step: 2.5,
-    unitNote: 'кг (общо с лоста)',
-    notes: 'Стабилна арка и събрани лопатки; контролирано спускане до гърдите.'
-  },
-  machine_chest_press: {
-    id: 'machine_chest_press',
-    name: 'Seated Machine Chest Press',
-    category: 'Push • Chest',
-    sets: 3,
-    repRange: [8, 12],
-    targetRir: '1–2',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Висока стабилност; фокус върху пълна контракция без отлепяне на раменете.'
-  },
-  seated_db_ohp: {
-    id: 'seated_db_ohp',
-    name: 'Seated Dumbbell Shoulder Press',
-    category: 'Push • Anterior/Lateral Delts',
-    sets: 3,
-    repRange: [8, 10],
-    targetRir: '1–2',
-    step: 2.0,
-    unitNote: 'кг (на дъмбел)',
-    notes: 'Облегалка на ~75–80°. Бавно пускане и експлозивно избутване нагоре.'
-  },
-  smith_ohp: {
-    id: 'smith_ohp',
-    name: 'Smith Machine Seated Shoulder Press',
-    category: 'Push • Delts',
-    sets: 3,
-    repRange: [8, 12],
-    targetRir: '1–2',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Алтернатива при заети пейки; спускане до нивото на брадичката.'
-  },
-  pec_deck_fly: {
-    id: 'pec_deck_fly',
-    name: 'Pec Deck Machine Fly',
-    category: 'Push • Chest Isolation',
-    sets: 3,
-    repRange: [10, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Максимално разтягане в разтворена позиция без излишно напрежение в трицепса.'
-  },
-  cable_chest_fly: {
-    id: 'cable_chest_fly',
-    name: 'Seated / Standing Cable Flyes',
-    category: 'Push • Chest Isolation',
-    sets: 3,
-    repRange: [10, 15],
-    targetRir: '0–1',
-    step: 1.25,
-    unitNote: 'кг (на страна)',
-    notes: 'Постоянно напрежение по цялата амплитуда.'
-  },
-  db_lateral_raise: {
-    id: 'db_lateral_raise',
-    name: 'Dumbbell Lateral Raise',
-    category: 'Push • Lateral Delts',
-    sets: 3,
-    repRange: [12, 15],
-    targetRir: '0–1',
-    step: 1.0,
-    unitNote: 'кг (на дъмбел)',
-    notes: 'Перфектна форма и темпо, без люлеене на тялото; лек наклон напред.'
-  },
-  cable_lateral_raise: {
-    id: 'cable_lateral_raise',
-    name: 'Cable Lateral Raise',
-    category: 'Push • Lateral Delts',
-    sets: 3,
-    repRange: [12, 15],
-    targetRir: '0–1',
-    step: 1.25,
-    unitNote: 'кг',
-    notes: 'Скрипец на нивото на китката за максимален опън в долна позиция.'
-  },
-  overhead_cable_ext_bar: {
-    id: 'overhead_cable_ext_bar',
-    name: 'Overhead Cable Triceps Extension (Straight Bar)',
-    category: 'Push • Triceps Long Head',
-    sets: 3,
-    repRange: [12, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Прав лост за по-голяма стабилност; дълбоко разтягане на дългата глава зад врата.'
-  },
-  ez_skullcrusher: {
-    id: 'ez_skullcrusher',
-    name: 'EZ-Bar Skullcrushers',
-    category: 'Push • Triceps Long Head',
-    sets: 3,
-    repRange: [10, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Спускане зад главата за максимално разтягане на трицепса.'
-  },
-  cable_pushdown_bar: {
-    id: 'cable_pushdown_bar',
-    name: 'Cable Triceps Pushdown (Short Straight Bar)',
-    category: 'Push • Triceps Lateral/Medial',
-    sets: 3,
-    repRange: [12, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Лактите фиксирани до тялото, пълно заключване в долна точка.'
-  },
-  cable_pushdown_rope: {
-    id: 'cable_pushdown_rope',
-    name: 'Cable Triceps Rope Pushdown',
-    category: 'Push • Triceps',
-    sets: 3,
-    repRange: [12, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Разтваряне на въжето в крайната фаза.'
-  },
+      lat_pulldown: { id: "lat_pulldown", name: "Lat Pulldown", category: "Pull • Lats (Vertical)", sets: 3, repRange: [8, 10], targetRir: "1", step: 2.5, unitNote: "кг", notes: "Пълно разтягане на гърба горе, издърпване към горни гърди." },
+      weighted_pullups: { id: "weighted_pullups", name: "Weighted / Bodyweight Pull-Ups", category: "Pull • Lats", sets: 3, repRange: [6, 10], targetRir: "1", step: 2.5, unitNote: "кг (добавени)", notes: "Пълен обхват от вис." },
+      unilateral_machine_row: { id: "unilateral_machine_row", name: "Unilateral Machine Row (Single-Arm)", category: "Pull • Mid-Back", sets: 3, repRange: [8, 10], targetRir: "1", step: 2.5, unitNote: "кг (на ръка)", notes: "Едностранно дърпане с опора на гърдите без умора в кръста." },
+      single_arm_db_row: { id: "single_arm_db_row", name: "Single-Arm Dumbbell Bench Row", category: "Pull • Mid-Back", sets: 3, repRange: [8, 12], targetRir: "1", step: 2.0, unitNote: "кг (дъмбел)", notes: "Опора на пейка успоредно на земята." },
+      cable_face_pulls: { id: "cable_face_pulls", name: "Cable Face Pulls (Rope)", category: "Pull • Rear Delts", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Издърпване към челото с външна ротация." },
+      reverse_pec_deck: { id: "reverse_pec_deck", name: "Reverse Pec Deck Machine", category: "Pull • Rear Delts", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Изолиране на задното рамо." },
+      db_hammer_curl: { id: "db_hammer_curl", name: "Dumbbell Hammer Curl", category: "Pull • Brachialis", sets: 3, repRange: [10, 12], targetRir: "0–1", step: 1.0, unitNote: "кг (на дъмбел)", notes: "Неутрален хват без люлеене." },
+      cable_rope_hammer: { id: "cable_rope_hammer", name: "Cable Rope Hammer Curl", category: "Pull • Brachialis", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Постоянно напрежение от скрипеца." },
+      seated_concentration_curl: { id: "seated_concentration_curl", name: "Seated Concentration Curl (Dumbbell)", category: "Pull • Biceps Isolation", sets: 3, repRange: [10, 12], targetRir: "0–1", step: 1.0, unitNote: "кг (дъмбел)", notes: "Лакътят опрян във вътрешната част на бедрото; строга форма." },
+      preacher_curl_db: { id: "preacher_curl_db", name: "Single-Arm Dumbbell Preacher Curl", category: "Pull • Biceps", sets: 3, repRange: [10, 12], targetRir: "0–1", step: 1.0, unitNote: "кг (дъмбел)", notes: "Максимално напрежение в долна/средна фаза." },
 
-  // --- PULL ---
-  lat_pulldown: {
-    id: 'lat_pulldown',
-    name: 'Lat Pulldown (Wide / Medium Grip)',
-    category: 'Pull • Lats (Vertical)',
-    sets: 3,
-    repRange: [8, 10],
-    targetRir: '1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Пълно разтягане на гърба горе, издърпване към горни гърди и бавно пускане.'
-  },
-  weighted_pullups: {
-    id: 'weighted_pullups',
-    name: 'Weighted / Bodyweight Pull-Ups',
-    category: 'Pull • Lats (Vertical)',
-    sets: 3,
-    repRange: [6, 10],
-    targetRir: '1',
-    step: 2.5,
-    unitNote: 'кг (добавена тежест)',
-    notes: 'Алтернатива при зает скрипец; пълен обхват от вис.'
-  },
-  unilateral_machine_row: {
-    id: 'unilateral_machine_row',
-    name: 'Unilateral Machine Row (Single-Arm)',
-    category: 'Pull • Mid-Back & Lats',
-    sets: 3,
-    repRange: [8, 10],
-    targetRir: '1',
-    step: 2.5,
-    unitNote: 'кг (на ръка)',
-    notes: 'Едностранно дърпане с опора на гърдите за максимален обхват и без умора в кръста.'
-  },
-  single_arm_db_row: {
-    id: 'single_arm_db_row',
-    name: 'Single-Arm Dumbbell Bench Row',
-    category: 'Pull • Mid-Back & Lats',
-    sets: 3,
-    repRange: [8, 12],
-    targetRir: '1',
-    step: 2.0,
-    unitNote: 'кг (дъмбел)',
-    notes: 'Опора на пейка успоредно на земята; дърпане на лакътя към таза.'
-  },
-  cable_face_pulls: {
-    id: 'cable_face_pulls',
-    name: 'Cable Face Pulls (Rope)',
-    category: 'Pull • Rear Delts & Rotator Cuff',
-    sets: 3,
-    repRange: [12, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Издърпване към челото/очите с външна ротация в края на движението.'
-  },
-  reverse_pec_deck: {
-    id: 'reverse_pec_deck',
-    name: 'Reverse Pec Deck Machine',
-    category: 'Pull • Rear Delts',
-    sets: 3,
-    repRange: [12, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Алтернатива на Face Pulls; изолирай задното рамо без люлеене.'
-  },
-  db_hammer_curl: {
-    id: 'db_hammer_curl',
-    name: 'Dumbbell Hammer Curl',
-    category: 'Pull • Brachialis & Forearms',
-    sets: 3,
-    repRange: [10, 12],
-    targetRir: '0–1',
-    step: 1.0,
-    unitNote: 'кг (на дъмбел)',
-    notes: 'Неутрален хват без люлеене; фокус върху плътността на ръката.'
-  },
-  cable_rope_hammer: {
-    id: 'cable_rope_hammer',
-    name: 'Cable Rope Hammer Curl',
-    category: 'Pull • Brachialis',
-    sets: 3,
-    repRange: [10, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Постоянно напрежение от скрипеца.'
-  },
-  seated_concentration_curl: {
-    id: 'seated_concentration_curl',
-    name: 'Seated Dumbbell Concentration Curl',
-    category: 'Pull • Biceps Peak & Isolation',
-    sets: 3,
-    repRange: [10, 12],
-    targetRir: '0–1',
-    step: 1.0,
-    unitNote: 'кг (дъмбел)',
-    notes: 'Лакътят опрян стабилно във вътрешната част на бедрото; строга форма.'
-  },
-  preacher_curl_db: {
-    id: 'preacher_curl_db',
-    name: 'Single-Arm Dumbbell Preacher Curl',
-    category: 'Pull • Biceps',
-    sets: 3,
-    repRange: [10, 12],
-    targetRir: '0–1',
-    step: 1.0,
-    unitNote: 'кг (дъмбел)',
-    notes: 'Максимално напрежение в долната/средна фаза.'
-  },
+      barbell_back_squat: { id: "barbell_back_squat", name: "Barbell Back Squat (5x5)", category: "Legs • Quads Priority", sets: 5, repRange: [5, 5], targetRir: "1–2", step: 2.5, unitNote: "кг (с лоста)", notes: "Приоритетно упражнение. Пълна дълбочина, 2.5–3 мин. почивка." },
+      leg_press: { id: "leg_press", name: "45° Leg Press", category: "Legs • Quads & Overall", sets: 3, repRange: [10, 10], targetRir: "1–2", step: 5.0, unitNote: "кг (дискове)", notes: "Пълен обхват без отлепяне на таза." },
+      leg_extension: { id: "leg_extension", name: "Seated Leg Extension Machine", category: "Legs • Rectus Femoris", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Пауза 1 сек. в горна точка." },
+      seated_lying_leg_curl: { id: "seated_lying_leg_curl", name: "Seated / Lying Leg Curl Machine", category: "Legs • Hamstrings", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Контролирано спускане без повдигане на таза." },
+      rdl_barbell: { id: "rdl_barbell", name: "Romanian Deadlift (RDL)", category: "Legs • Hamstrings", sets: 3, repRange: [8, 10], targetRir: "1–2", step: 2.5, unitNote: "кг", notes: "Спиране при края на тазовата флексия." }
+    };
 
-  // --- LEGS ---
-  barbell_back_squat: {
-    id: 'barbell_back_squat',
-    name: 'Barbell Back Squat (5x5)',
-    category: 'Legs • Quads & Glutes Priority',
-    sets: 5,
-    repRange: [5, 5],
-    targetRir: '1–2',
-    step: 2.5,
-    unitNote: 'кг (общо с лоста)',
-    notes: 'Приоритетно упражнение. Пълна дълбочина, 2.5–3 мин. почивка, 1–2 RIR.'
-  },
-  leg_press: {
-    id: 'leg_press',
-    name: '45° Leg Press',
-    category: 'Legs • Quads & Overall',
-    sets: 3,
-    repRange: [10, 10],
-    targetRir: '1–2',
-    step: 5.0,
-    unitNote: 'кг (добавени дискове)',
-    notes: 'Пълен контролиран обхват без отлепяне на кръста и таза от облегалката.'
-  },
-  leg_extension: {
-    id: 'leg_extension',
-    name: 'Seated Leg Extension Machine',
-    category: 'Legs • Rectus Femoris Isolation',
-    sets: 3,
-    repRange: [12, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Облегалката назад за добро разтягане; пауза 1 сек. в горна точка.'
-  },
-  seated_lying_leg_curl: {
-    id: 'seated_lying_leg_curl',
-    name: 'Seated / Lying Leg Curl Machine',
-    category: 'Legs • Hamstrings Isolation',
-    sets: 3,
-    repRange: [10, 15],
-    targetRir: '0–1',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Контролирана ексцентрична фаза без повдигане на таза.'
-  },
-  rdl_barbell: {
-    id: 'rdl_barbell',
-    name: 'Romanian Deadlift (RDL)',
-    category: 'Legs • Hamstrings & Glutes',
-    sets: 3,
-    repRange: [8, 10],
-    targetRir: '1–2',
-    step: 2.5,
-    unitNote: 'кг',
-    notes: 'Алтернатива при заета машина за задно бедро; спиране при края на тазовата флексия.'
-  }
-};
-
-// ============================================================================
-// 2. СТРУКТУРА НА PPL (3 ДНИ ON / 1 ДЕН OFF)
-// ============================================================================
-
-const WORKOUT_SPLITS = {
-  push: {
-    id: 'push',
-    label: 'PUSH (Бутащи)',
-    subtitle: 'Гърди • Предно & Средно рамо • Трицепс',
-    slots: [
-      {
-        slotId: 'push_1',
-        defaultEx: 'incline_db_press',
-        options: ['incline_db_press', 'flat_bb_bench', 'machine_chest_press']
+    const WORKOUT_SPLITS = {
+      push: {
+        id: "push",
+        label: "PUSH (Бутащи)",
+        subtitle: "Гърди • Рамо • Трицепс",
+        slots: [
+          { slotId: "push_1", defaultEx: "incline_db_press", options: ["incline_db_press", "flat_bb_bench", "machine_chest_press"] },
+          { slotId: "push_2", defaultEx: "seated_db_ohp", options: ["seated_db_ohp", "smith_ohp"] },
+          { slotId: "push_3", defaultEx: "pec_deck_fly", options: ["pec_deck_fly", "cable_chest_fly", "machine_chest_press"] },
+          { slotId: "push_4", defaultEx: "db_lateral_raise", options: ["db_lateral_raise", "cable_lateral_raise"] },
+          { slotId: "push_5", defaultEx: "overhead_cable_ext_bar", options: ["overhead_cable_ext_bar", "ez_skullcrusher"] },
+          { slotId: "push_6", defaultEx: "cable_pushdown_bar", options: ["cable_pushdown_bar", "cable_pushdown_rope"] }
+        ]
       },
-      {
-        slotId: 'push_2',
-        defaultEx: 'seated_db_ohp',
-        options: ['seated_db_ohp', 'smith_ohp']
+      pull: {
+        id: "pull",
+        label: "PULL (Дърпащи)",
+        subtitle: "Гръб • Задно рамо • Бицепс",
+        slots: [
+          { slotId: "pull_1", defaultEx: "lat_pulldown", options: ["lat_pulldown", "weighted_pullups"] },
+          { slotId: "pull_2", defaultEx: "unilateral_machine_row", options: ["unilateral_machine_row", "single_arm_db_row"] },
+          { slotId: "pull_3", defaultEx: "cable_face_pulls", options: ["cable_face_pulls", "reverse_pec_deck"] },
+          { slotId: "pull_4", defaultEx: "db_hammer_curl", options: ["db_hammer_curl", "cable_rope_hammer"] },
+          { slotId: "pull_5", defaultEx: "seated_concentration_curl", options: ["seated_concentration_curl", "preacher_curl_db"] }
+        ]
       },
-      {
-        slotId: 'push_3',
-        defaultEx: 'pec_deck_fly',
-        options: ['pec_deck_fly', 'cable_chest_fly', 'machine_chest_press']
-      },
-      {
-        slotId: 'push_4',
-        defaultEx: 'db_lateral_raise',
-        options: ['db_lateral_raise', 'cable_lateral_raise']
-      },
-      {
-        slotId: 'push_5',
-        defaultEx: 'overhead_cable_ext_bar',
-        options: ['overhead_cable_ext_bar', 'ez_skullcrusher']
-      },
-      {
-        slotId: 'push_6',
-        defaultEx: 'cable_pushdown_bar',
-        options: ['cable_pushdown_bar', 'cable_pushdown_rope']
+      legs: {
+        id: "legs",
+        label: "LEGS (Крака)",
+        subtitle: "Клек 5x5 • Преса • Бедра",
+        slots: [
+          { slotId: "legs_1", defaultEx: "barbell_back_squat", options: ["barbell_back_squat", "leg_press"] },
+          { slotId: "legs_2", defaultEx: "leg_press", options: ["leg_press", "barbell_back_squat"] },
+          { slotId: "legs_3", defaultEx: "leg_extension", options: ["leg_extension"] },
+          { slotId: "legs_4", defaultEx: "seated_lying_leg_curl", options: ["seated_lying_leg_curl", "rdl_barbell"] }
+        ]
       }
-    ]
-  },
-  pull: {
-    id: 'pull',
-    label: 'PULL (Дърпащи)',
-    subtitle: 'Гръб (Ширина & Плътност) • Задно рамо • Бицепс',
-    slots: [
-      {
-        slotId: 'pull_1',
-        defaultEx: 'lat_pulldown',
-        options: ['lat_pulldown', 'weighted_pullups']
-      },
-      {
-        slotId: 'pull_2',
-        defaultEx: 'unilateral_machine_row',
-        options: ['unilateral_machine_row', 'single_arm_db_row']
-      },
-      {
-        slotId: 'pull_3',
-        defaultEx: 'cable_face_pulls',
-        options: ['cable_face_pulls', 'reverse_pec_deck']
-      },
-      {
-        slotId: 'pull_4',
-        defaultEx: 'db_hammer_curl',
-        options: ['db_hammer_curl', 'cable_rope_hammer']
-      },
-      {
-        slotId: 'pull_5',
-        defaultEx: 'seated_concentration_curl',
-        options: ['seated_concentration_curl', 'preacher_curl_db']
-      }
-    ]
-  },
-  legs: {
-    id: 'legs',
-    label: 'LEGS (Крака)',
-    subtitle: 'Клек 5x5 • Лег преса • Предно & Задно бедро',
-    slots: [
-      {
-        slotId: 'legs_1',
-        defaultEx: 'barbell_back_squat',
-        options: ['barbell_back_squat', 'leg_press']
-      },
-      {
-        slotId: 'legs_2',
-        defaultEx: 'leg_press',
-        options: ['leg_press', 'barbell_back_squat']
-      },
-      {
-        slotId: 'legs_3',
-        defaultEx: 'leg_extension',
-        options: ['leg_extension']
-      },
-      {
-        slotId: 'legs_4',
-        defaultEx: 'seated_lying_leg_curl',
-        options: ['seated_lying_leg_curl', 'rdl_barbell']
-      }
-    ]
-  }
-};
-
-// ============================================================================
-// 3. НАЧАЛНИ ПРИМЕРНИ ДАННИ (ЗА 70.0 КГ НАПРЕДНАЛ)
-// ============================================================================
-
-const SAMPLE_LOGS = [
-  { id: 's1', date: '2026-11-24', split: 'push', exerciseId: 'incline_db_press', sets: [{ w: 26, r: 9, rir: 2 }, { w: 26, r: 8, rir: 1 }, { w: 26, r: 8, rir: 1 }] },
-  { id: 's2', date: '2026-11-24', split: 'push', exerciseId: 'seated_db_ohp', sets: [{ w: 18, r: 10, rir: 2 }, { w: 18, r: 10, rir: 1 }, { w: 18, r: 9, rir: 1 }] },
-  { id: 's3', date: '2026-11-24', split: 'push', exerciseId: 'pec_deck_fly', sets: [{ w: 45, r: 13, rir: 1 }, { w: 45, r: 12, rir: 1 }, { w: 45, r: 11, rir: 0 }] },
-  { id: 's4', date: '2026-11-24', split: 'push', exerciseId: 'db_lateral_raise', sets: [{ w: 10, r: 14, rir: 1 }, { w: 10, r: 13, rir: 1 }, { w: 10, r: 12, rir: 0 }] },
-  { id: 's5', date: '2026-11-24', split: 'push', exerciseId: 'overhead_cable_ext_bar', sets: [{ w: 30, r: 14, rir: 1 }, { w: 30, r: 13, rir: 1 }, { w: 30, r: 12, rir: 0 }] },
-  { id: 's6', date: '2026-11-24', split: 'push', exerciseId: 'cable_pushdown_bar', sets: [{ w: 32.5, r: 13, rir: 1 }, { w: 32.5, r: 12, rir: 1 }, { w: 32.5, r: 12, rir: 0 }] },
-
-  { id: 's7', date: '2026-11-25', split: 'pull', exerciseId: 'lat_pulldown', sets: [{ w: 65, r: 10, rir: 1 }, { w: 65, r: 9, rir: 1 }, { w: 65, r: 8, rir: 1 }] },
-  { id: 's8', date: '2026-11-25', split: 'pull', exerciseId: 'unilateral_machine_row', sets: [{ w: 40, r: 10, rir: 1 }, { w: 40, r: 9, rir: 1 }, { w: 40, r: 9, rir: 1 }] },
-  { id: 's9', date: '2026-11-25', split: 'pull', exerciseId: 'cable_face_pulls', sets: [{ w: 22.5, r: 15, rir: 1 }, { w: 22.5, r: 14, rir: 1 }, { w: 22.5, r: 13, rir: 0 }] },
-  { id: 's10', date: '2026-11-25', split: 'pull', exerciseId: 'db_hammer_curl', sets: [{ w: 14, r: 11, rir: 1 }, { w: 14, r: 10, rir: 1 }, { w: 14, r: 10, rir: 0 }] },
-  { id: 's11', date: '2026-11-25', split: 'pull', exerciseId: 'seated_concentration_curl', sets: [{ w: 12, r: 11, rir: 1 }, { w: 12, r: 10, rir: 1 }, { w: 12, r: 10, rir: 0 }] },
-
-  { id: 's12', date: '2026-11-26', split: 'legs', exerciseId: 'barbell_back_squat', sets: [{ w: 105, r: 5, rir: 2 }, { w: 105, r: 5, rir: 2 }, { w: 105, r: 5, rir: 1.5 }, { w: 105, r: 5, rir: 1 }, { w: 105, r: 5, rir: 1 }] },
-  { id: 's13', date: '2026-11-26', split: 'legs', exerciseId: 'leg_press', sets: [{ w: 160, r: 10, rir: 2 }, { w: 160, r: 10, rir: 1.5 }, { w: 160, r: 10, rir: 1 }] },
-  { id: 's14', date: '2026-11-26', split: 'legs', exerciseId: 'leg_extension', sets: [{ w: 55, r: 14, rir: 1 }, { w: 55, r: 13, rir: 1 }, { w: 55, r: 12, rir: 0 }] },
-  { id: 's15', date: '2026-11-26', split: 'legs', exerciseId: 'seated_lying_leg_curl', sets: [{ w: 45, r: 13, rir: 1 }, { w: 45, r: 12, rir: 1 }, { w: 45, r: 11, rir: 0 }] },
-
-  { id: 's16', date: '2026-11-28', split: 'push', exerciseId: 'incline_db_press', sets: [{ w: 26, r: 10, rir: 1.5 }, { w: 26, r: 10, rir: 1 }, { w: 26, r: 10, rir: 1 }] },
-  { id: 's17', date: '2026-11-29', split: 'pull', exerciseId: 'lat_pulldown', sets: [{ w: 65, r: 10, rir: 1 }, { w: 65, r: 10, rir: 1 }, { w: 65, r: 10, rir: 0.5 }] },
-  { id: 's18', date: '2026-11-30', split: 'legs', exerciseId: 'barbell_back_squat', sets: [{ w: 107.5, r: 5, rir: 2 }, { w: 107.5, r: 5, rir: 1.5 }, { w: 107.5, r: 5, rir: 1.5 }, { w: 107.5, r: 5, rir: 1 }, { w: 107.5, r: 5, rir: 1 }] },
-
-  { id: 's19', date: '2026-12-02', split: 'push', exerciseId: 'incline_db_press', sets: [{ w: 28, r: 8, rir: 2 }, { w: 28, r: 8, rir: 1.5 }, { w: 28, r: 8, rir: 1 }] },
-  { id: 's20', date: '2026-12-03', split: 'pull', exerciseId: 'lat_pulldown', sets: [{ w: 67.5, r: 9, rir: 1.5 }, { w: 67.5, r: 8, rir: 1 }, { w: 67.5, r: 8, rir: 1 }] },
-  { id: 's21', date: '2026-12-04', split: 'legs', exerciseId: 'barbell_back_squat', sets: [{ w: 110, r: 5, rir: 2 }, { w: 110, r: 5, rir: 1.5 }, { w: 110, r: 5, rir: 1 }, { w: 110, r: 5, rir: 1 }, { w: 110, r: 4, rir: 0.5 }] }
-];
-
-const SAMPLE_WEIGHTS = [
-  { id: 'w1', date: '2026-11-22', weight: 70.0 },
-  { id: 'w2', date: '2026-11-29', weight: 70.3 },
-  { id: 'w3', date: '2026-12-06', weight: 70.6 },
-  { id: 'w4', date: '2026-12-13', weight: 70.9 }
-];
-
-const STORAGE_LOGS = 'hypertrophy_os_ppl_canvas_logs_v1';
-const STORAGE_WEIGHTS = 'hypertrophy_os_ppl_canvas_weights_v1';
-
-// ============================================================================
-// 4. НАУЧЕН АЛГОРИТЪМ ЗА ПРОГРЕСИЯ (RIR-ADJUSTED e1RM & DOUBLE PROGRESSION)
-// ============================================================================
-
-function calcSetE1RM(weight, reps, rir = 1) {
-  const w = parseFloat(weight) || 0;
-  const r = parseFloat(reps) || 0;
-  const reserve = Math.max(0, Math.min(5, isNaN(parseFloat(rir)) ? 1 : parseFloat(rir)));
-  if (w <= 0 || r <= 0) return 0;
-  return w * (1 + (r + reserve) / 30);
-}
-
-function calcSessionMetrics(sets) {
-  if (!sets || sets.length === 0) return { avgE1RM: 0, maxE1RM: 0, tonnage: 0, totalSets: 0 };
-  let sumE1RM = 0;
-  let maxE1RM = 0;
-  let tonnage = 0;
-  let validSets = 0;
-
-  sets.forEach(s => {
-    const w = parseFloat(s.w) || 0;
-    const r = parseFloat(s.r) || 0;
-    const rir = parseFloat(s.rir);
-    if (w > 0 && r > 0) {
-      const e1 = calcSetE1RM(w, r, isNaN(rir) ? 1 : rir);
-      sumE1RM += e1;
-      if (e1 > maxE1RM) maxE1RM = e1;
-      tonnage += w * r;
-      validSets++;
-    }
-  });
-
-  return {
-    avgE1RM: validSets > 0 ? +(sumE1RM / validSets).toFixed(2) : 0,
-    maxE1RM: +maxE1RM.toFixed(2),
-    tonnage: +tonnage.toFixed(1),
-    totalSets: validSets
-  };
-}
-
-function computeNextTarget(exerciseId, logs) {
-  const ex = EXERCISES_DB[exerciseId];
-  if (!ex) return null;
-
-  const history = logs
-    .filter(l => l.exerciseId === exerciseId)
-    .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-  if (history.length === 0) {
-    return {
-      hasHistory: false,
-      recWeight: null,
-      recReps: `${ex.repRange[0]}–${ex.repRange[1]}`,
-      action: 'Първа сесия',
-      reason: `Намери работна тежест за ${ex.sets}×${ex.repRange[0]}–${ex.repRange[1]} при ${ex.targetRir} RIR без компромис във формата.`,
-      badge: 'bg-slate-800 text-slate-300 border-slate-700'
-    };
-  }
-
-  const last = history[history.length - 1];
-  const [minRep, maxRep] = ex.repRange;
-  const validSets = last.sets.filter(s => (parseFloat(s.w) || 0) > 0 && (parseFloat(s.r) || 0) > 0);
-  if (validSets.length === 0) return null;
-
-  const topWeight = Math.max(...validSets.map(s => parseFloat(s.w)));
-  const allHitTopReps =
-    validSets.length >= ex.sets &&
-    validSets.every(s => parseFloat(s.r) >= maxRep && parseFloat(s.w) >= topWeight);
-  const anyBelowMin = validSets.some(s => parseFloat(s.r) < minRep);
-  const avgReps = +(validSets.reduce((acc, s) => acc + parseFloat(s.r), 0) / validSets.length).toFixed(1);
-
-  if (allHitTopReps) {
-    const nextW = +(topWeight + ex.step).toFixed(2);
-    return {
-      hasHistory: true,
-      lastWeight: topWeight,
-      lastReps: validSets.map(s => s.r).join('/'),
-      recWeight: nextW,
-      recReps: minRep === maxRep ? `${maxRep}` : `${minRep}–${maxRep}`,
-      action: `Увеличи тежестта (+${ex.step} кг)`,
-      reason: `Успешно изпълни ${ex.sets}×${maxRep} на ${topWeight} кг. Вдигни на ${nextW} кг и се стреми към ${minRep} повторения.`,
-      badge: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-    };
-  } else if (anyBelowMin) {
-    return {
-      hasHistory: true,
-      lastWeight: topWeight,
-      lastReps: validSets.map(s => s.r).join('/'),
-      recWeight: topWeight,
-      recReps: `${minRep}–${maxRep}`,
-      action: 'Задръж & Стабилизирай',
-      reason: `Последната сесия (${validSets.map(s => s.r).join('/')}) падна под ${minRep} повт. Запази ${topWeight} кг и фокусирай върху техниката и 1–2 RIR.`,
-      badge: 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-    };
-  } else {
-    return {
-      hasHistory: true,
-      lastWeight: topWeight,
-      lastReps: validSets.map(s => s.r).join('/'),
-      recWeight: topWeight,
-      recReps: minRep === maxRep ? `${maxRep}` : `${Math.min(maxRep, Math.ceil(avgReps) + 1)}–${maxRep}`,
-      action: 'Добави повторения (+1 rep)',
-      reason: `Запази ${topWeight} кг и се опитай да добавиш по +1 повторение в сериите (предишна: ${validSets.map(s => s.r).join('/')}) до достигане на ${ex.sets}×${maxRep}.`,
-      badge: 'bg-indigo-500/20 text-indigo-300 border-indigo-500/40'
-    };
-  }
-}
-
-// ============================================================================
-// 5. SVG ГРАФИКА ЗА ПРОГРЕС
-// ============================================================================
-
-function ProgressChart({ dataPoints, valueKey, unit, color = '#6366f1' }) {
-  if (!dataPoints || dataPoints.length === 0) {
-    return (
-      <div className="h-56 flex items-center justify-center border border-slate-800 rounded-xl bg-slate-950/50 text-slate-400 text-sm">
-        Няма достатъчно записани данни за графика.
-      </div>
-    );
-  }
-
-  const width = 680;
-  const height = 225;
-  const padLeft = 48;
-  const padRight = 24;
-  const padTop = 24;
-  const padBottom = 34;
-  const chartW = width - padLeft - padRight;
-  const chartH = height - padTop - padBottom;
-
-  const values = dataPoints.map(d => d[valueKey]);
-  const minVal = Math.min(...values);
-  const maxVal = Math.max(...values);
-  const span = maxVal - minVal || 1;
-  const yMin = minVal - span * 0.15;
-  const yMax = maxVal + span * 0.15;
-  const yRange = yMax - yMin || 1;
-
-  const getX = idx =>
-    dataPoints.length === 1 ? padLeft + chartW / 2 : padLeft + (idx / (dataPoints.length - 1)) * chartW;
-  const getY = val => padTop + chartH - ((val - yMin) / yRange) * chartH;
-
-  const pathD = dataPoints
-    .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${getX(i).toFixed(1)} ${getY(pt[valueKey]).toFixed(1)}`)
-    .join(' ');
-
-  const areaD = `${pathD} L ${getX(dataPoints.length - 1).toFixed(1)} ${(padTop + chartH).toFixed(1)} L ${getX(0).toFixed(1)} ${(padTop + chartH).toFixed(1)} Z`;
-
-  const yTicks = [0, 0.25, 0.5, 0.75, 1].map(t => +(yMin + t * yRange).toFixed(1));
-
-  return (
-    <div className="w-full overflow-x-auto">
-      <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-auto min-w-[440px]">
-        <defs>
-          <linearGradient id={`grad_${valueKey}`} x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor={color} stopOpacity="0.32" />
-            <stop offset="100%" stopColor={color} stopOpacity="0.0" />
-          </linearGradient>
-        </defs>
-
-        {yTicks.map((tick, idx) => {
-          const y = getY(tick);
-          return (
-            <g key={idx}>
-              <line x1={padLeft} y1={y} x2={width - padRight} y2={y} stroke="#1e293b" strokeDasharray="3 3" />
-              <text x={padLeft - 8} y={y + 4} textAnchor="end" fill="#94a3b8" fontSize="11">
-                {tick}
-              </text>
-            </g>
-          );
-        })}
-
-        {dataPoints.length > 1 && <path d={areaD} fill={`url(#grad_${valueKey})`} />}
-        {dataPoints.length > 1 && (
-          <path d={pathD} fill="none" stroke={color} strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />
-        )}
-
-        {dataPoints.map((pt, i) => {
-          const cx = getX(i);
-          const cy = getY(pt[valueKey]);
-          return (
-            <g key={i}>
-              <circle cx={cx} cy={cy} r="5" fill="#090d16" stroke={color} strokeWidth="2.5" />
-              <text x={cx} y={cy - 10} textAnchor="middle" fill="#f8fafc" fontSize="11" fontWeight="700">
-                {pt[valueKey]}
-                {unit}
-              </text>
-              <text x={cx} y={height - 8} textAnchor="middle" fill="#64748b" fontSize="10">
-                {pt.date.slice(5)}
-              </text>
-            </g>
-          );
-        })}
-      </svg>
-    </div>
-  );
-}
-
-// ============================================================================
-// 6. ГЛАВЕН КОМПОНЕНТ НА ПРИЛОЖЕНИЕТО
-// ============================================================================
-
-export default function App() {
-  const [logs, setLogs] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_LOGS);
-      return saved ? JSON.parse(saved) : SAMPLE_LOGS;
-    } catch {
-      return SAMPLE_LOGS;
-    }
-  });
-
-  const [weights, setWeights] = useState(() => {
-    try {
-      const saved = localStorage.getItem(STORAGE_WEIGHTS);
-      return saved ? JSON.parse(saved) : SAMPLE_WEIGHTS;
-    } catch {
-      return SAMPLE_WEIGHTS;
-    }
-  });
-
-  const [activeTab, setActiveTab] = useState('workout');
-  const [activeSplit, setActiveSplit] = useState('push');
-  const [sessionDate, setSessionDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const [selectedExBySlot, setSelectedExBySlot] = useState({});
-  const [draftSetsByEx, setDraftSetsByEx] = useState({});
-  const [toast, setToast] = useState(null);
-  const [confirmResetModal, setConfirmResetModal] = useState(false);
-
-  // Analytics & Weight states
-  const [chartExerciseId, setChartExerciseId] = useState('barbell_back_squat');
-  const [newWeightVal, setNewWeightVal] = useState('');
-  const [newWeightDate, setNewWeightDate] = useState(() => new Date().toISOString().split('T')[0]);
-  const fileInputRef = useRef(null);
-
-  // Built-in Rest Timer state
-  const [restDuration, setRestDuration] = useState(120);
-  const [restRemaining, setRestRemaining] = useState(120);
-  const [restRunning, setRestRunning] = useState(false);
-
-  useEffect(() => {
-    if (!restRunning) return;
-    const interval = setInterval(() => {
-      setRestRemaining(prev => {
-        if (prev <= 1) {
-          setRestRunning(false);
-          showToast('⏱️ Почивката изтече! Време е за следващата серия.');
-          return 0;
-        }
-        return prev - 1;
-      });
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [restRunning]);
-
-  const startRestPreset = seconds => {
-    setRestDuration(seconds);
-    setRestRemaining(seconds);
-    setRestRunning(true);
-  };
-
-  const formatTimer = sec => {
-    const m = Math.floor(sec / 60);
-    const s = sec % 60;
-    return `${m}:${s < 10 ? '0' : ''}${s}`;
-  };
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_LOGS, JSON.stringify(logs));
-    } catch {}
-  }, [logs]);
-
-  useEffect(() => {
-    try {
-      localStorage.setItem(STORAGE_WEIGHTS, JSON.stringify(weights));
-    } catch {}
-  }, [weights]);
-
-  const showToast = (msg, type = 'success') => {
-    setToast({ msg, type });
-    setTimeout(() => setToast(null), 3800);
-  };
-
-  // AI Performance & Motivation Coach Analysis
-  const analysis = useMemo(() => {
-    const uniqueDates = [...new Set(logs.map(l => l.date))].sort();
-    const totalWorkouts = uniqueDates.length;
-    let totalTonnage = 0;
-    let totalWorkingSets = 0;
-
-    const byExercise = {};
-    logs.forEach(l => {
-      const m = calcSessionMetrics(l.sets);
-      totalTonnage += m.tonnage;
-      totalWorkingSets += m.totalSets;
-      if (!byExercise[l.exerciseId]) byExercise[l.exerciseId] = [];
-      byExercise[l.exerciseId].push(l);
-    });
-
-    const exerciseTrends = [];
-    let prCount = 0;
-
-    Object.entries(byExercise).forEach(([exId, exLogs]) => {
-      const sorted = [...exLogs].sort((a, b) => new Date(a.date) - new Date(b.date));
-      if (sorted.length >= 2) {
-        const firstM = calcSessionMetrics(sorted[0].sets);
-        const lastM = calcSessionMetrics(sorted[sorted.length - 1].sets);
-        const pct = firstM.avgE1RM > 0 ? +(((lastM.avgE1RM - firstM.avgE1RM) / firstM.avgE1RM) * 100).toFixed(1) : 0;
-        if (pct > 0) prCount++;
-        exerciseTrends.push({
-          exId,
-          name: EXERCISES_DB[exId] ? EXERCISES_DB[exId].name : exId,
-          firstE1RM: firstM.avgE1RM,
-          lastE1RM: lastM.avgE1RM,
-          pct,
-          sessions: sorted.length
-        });
-      }
-    });
-
-    exerciseTrends.sort((a, b) => b.pct - a.pct);
-
-    const sortedW = [...weights].sort((a, b) => new Date(a.date) - new Date(b.date));
-    const startW = sortedW.length > 0 ? sortedW[0].weight : 70.0;
-    const currentW = sortedW.length > 0 ? sortedW[sortedW.length - 1].weight : 70.0;
-    const gainedKg = +(currentW - startW).toFixed(1);
-    const goalPct = Math.min(100, Math.max(0, Math.round(((currentW - 70.0) / (78.0 - 70.0)) * 100)));
-
-    let momentumScore = 40;
-    if (totalWorkouts > 0) momentumScore += Math.min(25, totalWorkouts * 3);
-    if (exerciseTrends.length > 0) {
-      const progressingRatio = prCount / exerciseTrends.length;
-      momentumScore += Math.round(progressingRatio * 25);
-    }
-    if (gainedKg > 0) momentumScore += 10;
-    momentumScore = Math.min(100, momentumScore);
-
-    let rankTitle = 'Нов Старт (Calibrating)';
-    let rankSub = 'Въведи първите си тренировки, за да отключиш пълния анализ.';
-    if (momentumScore >= 85) {
-      rankTitle = 'Елитна Прогресия (Hypertrophy Machine)';
-      rankSub = 'Силата и теглото ти се движат в пълен синхрон — точно както описва науката за чиста мускулна хипертрофия.';
-    } else if (momentumScore >= 65) {
-      rankTitle = 'Висок Импулс (Consistent Builder)';
-      rankSub = 'Поддържаш стабилен ритъм и реално механично напрежение без излишен junk volume.';
-    } else if (totalWorkouts > 0) {
-      rankTitle = 'Възходяща Инерция (Building Momentum)';
-      rankSub = 'Продължавай да записваш всяка серия — постоянството в PPL 3 ON / 1 OFF носи сигурен растеж.';
-    }
-
-    const insights = [];
-    if (exerciseTrends.length > 0) {
-      const best = exerciseTrends[0];
-      if (best.pct > 0) {
-        insights.push({
-          type: 'win',
-          title: `Най-силен прогрес: ${best.name} (+${best.pct}%)`,
-          text: `Изчисленият ти 1RM се качи от ${best.firstE1RM} кг на ${best.lastE1RM} кг. Това е директно доказателство за мускулна адаптация.`
-        });
-      }
-      const stalled = exerciseTrends.filter(t => t.pct <= 0);
-      if (stalled.length > 0) {
-        insights.push({
-          type: 'focus',
-          title: `Фокус за следващата сесия: ${stalled[0].name}`,
-          text: `Тук e1RM е в застой (${stalled[0].pct}%). Фокусирай се върху добавяне на 1 чисто повторение или проверка на възстановяването.`
-        });
-      }
-    } else {
-      insights.push({
-        type: 'info',
-        title: 'Очаква се втора сесия за сравнение',
-        text: 'Когато запишеш поне 2 тренировки на едно упражнение, алгоритъмът автоматично ще измери процента ти на растеж.'
-      });
-    }
-
-    if (gainedKg > 0 && prCount > 0) {
-      insights.push({
-        type: 'win',
-        title: `Lean Bulk Синергия (+${gainedKg} кг телесно тегло + ръст в силата)`,
-        text: `Качваш тегло от ${startW} кг към ${currentW} кг, докато работните ти тежести растат. Това гарантира, че калорийният излишък отива в нова мускулна тъкан.`
-      });
-    }
-
-    const maxSquatLog = logs
-      .filter(l => l.exerciseId === 'barbell_back_squat')
-      .reduce((max, l) => Math.max(max, ...l.sets.map(s => parseFloat(s.w) || 0)), 0);
-
-    const maxInclineDbLog = logs
-      .filter(l => l.exerciseId === 'incline_db_press')
-      .reduce((max, l) => Math.max(max, ...l.sets.map(s => parseFloat(s.w) || 0)), 0);
-
-    const buildBadge = (icon, title, desc, currentVal, targetVal, unit = '') => {
-      const clamped = Math.min(targetVal, Math.max(0, currentVal));
-      const pct = Math.min(100, Math.max(0, Math.round((clamped / targetVal) * 100)));
-      return {
-        icon,
-        title,
-        desc,
-        unlocked: currentVal >= targetVal,
-        progressText: `${currentVal}${unit} / ${targetVal}${unit}`,
-        pct
-      };
     };
 
-    const bwGainProgress = Math.max(0, +(currentW - 70.0).toFixed(1));
-
-    const badges = [
-      buildBadge('🔥', 'PPL Ритъм (12 сесии)', '4 пълни PPL ротации (3 ON / 1 OFF)', totalWorkouts, 12, ''),
-      buildBadge('⚡', 'Желязна Постоянност (30 сесии)', '10 пълни PPL ротации без прекъсване', totalWorkouts, 30, ''),
-      buildBadge('🏋️', 'Клуб 50 Тона', 'Натрупан общ вдигнат тонаж 50,000 кг', +(totalTonnage / 1000).toFixed(1), 50, ' т'),
-      buildBadge('🏛️', 'Клуб 150 Тона (Elite)', 'Натрупан общ вдигнат тонаж 150,000 кг', +(totalTonnage / 1000).toFixed(1), 150, ' т'),
-      buildBadge('🦵', 'Squat Beast: 120 кг (5x5)', 'Работна серия на клек с поне 120 кг', maxSquatLog, 120, ' кг'),
-      buildBadge('👑', 'Squat Elite: 130+ кг (5x5)', 'Работна серия на клек с поне 130 кг', maxSquatLog, 130, ' кг'),
-      buildBadge('💪', 'Incline Press 32+ кг', 'Наклонена лежанка с дъмбели ≥ 32 кг на ръка', maxInclineDbLog, 32, ' кг'),
-      buildBadge('⚖️', 'Половин път: 74.0 кг', 'Качени +4.0 кг чиста маса от стартовите 70 кг', bwGainProgress, 4.0, ' кг'),
-      buildBadge('🏆', 'Финална цел: 78.0 кг', 'Достигнато целево тегло 78.0 кг (+8.0 кг)', bwGainProgress, 8.0, ' кг')
-    ];
-
-    const mindsetNotes = [
-      'След 6 години стаж мускулният растеж е по-бавен, но всеки +1% в e1RM при чиста техника е реална нова миофибриларна тъкан.',
-      'Мено Хенсълман: „Постоянството в прогресивното претоварване при контролиран обем винаги побеждава перфектната програма на хартия.“',
-      'Днес може да не усетиш разлика в огледалото, но +2.5 кг на клека или +1 повторение на дъмбелите е физическото доказателство, че тялото ти се променя.',
-      'Почивният ден след Legs (3 ON / 1 OFF) не е загубено време — точно тогава синтезът на протеини изгражда мускулите, които си стимулирал.'
-    ];
-    const dailyQuote = mindsetNotes[totalWorkouts % mindsetNotes.length];
-
-    return {
-      totalWorkouts,
-      totalTonnage: Math.round(totalTonnage),
-      totalWorkingSets,
-      prCount,
-      exerciseTrends,
-      startW,
-      currentW,
-      gainedKg,
-      goalPct,
-      momentumScore,
-      rankTitle,
-      rankSub,
-      insights,
-      badges,
-      dailyQuote
-    };
-  }, [logs, weights]);
-
-  // Draft sets helpers
-  const getDraftSets = exId => {
-    if (draftSetsByEx[exId]) return draftSetsByEx[exId];
-    const ex = EXERCISES_DB[exId];
-    const target = computeNextTarget(exId, logs);
-    const defaultW = target && target.recWeight ? target.recWeight : '';
-    const defaultR = ex.repRange[0];
-    return Array.from({ length: ex.sets }, () => ({ w: defaultW, r: defaultR, rir: 1 }));
-  };
-
-  const updateDraftSet = (exId, setIndex, field, value) => {
-    const current = [...getDraftSets(exId)];
-    current[setIndex] = { ...current[setIndex], [field]: value };
-    setDraftSetsByEx(prev => ({ ...prev, [exId]: current }));
-  };
-
-  const addDraftSet = exId => {
-    const current = [...getDraftSets(exId)];
-    const last = current[current.length - 1] || { w: '', r: 10, rir: 1 };
-    current.push({ ...last });
-    setDraftSetsByEx(prev => ({ ...prev, [exId]: current }));
-  };
-
-  const removeDraftSet = (exId, idx) => {
-    const current = [...getDraftSets(exId)];
-    if (current.length <= 1) return;
-    current.splice(idx, 1);
-    setDraftSetsByEx(prev => ({ ...prev, [exId]: current }));
-  };
-
-  const handleSaveExercise = exId => {
-    const sets = getDraftSets(exId);
-    const validSets = sets
-      .map(s => ({ w: parseFloat(s.w), r: parseInt(s.r, 10), rir: parseFloat(s.rir) }))
-      .filter(s => !isNaN(s.w) && s.w > 0 && !isNaN(s.r) && s.r > 0);
-
-    if (validSets.length === 0) {
-      showToast('Въведи валидни килограми и повторения поне за 1 серия.', 'error');
-      return;
-    }
-
-    const prevLogsForEx = logs
-      .filter(l => l.exerciseId === exId)
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
-    const prevMetrics =
-      prevLogsForEx.length > 0 ? calcSessionMetrics(prevLogsForEx[prevLogsForEx.length - 1].sets) : null;
-
-    const newMetrics = calcSessionMetrics(validSets);
-    const newEntry = {
-      id: `log_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-      date: sessionDate,
-      split: activeSplit,
-      exerciseId: exId,
-      sets: validSets.map(s => ({ ...s, rir: isNaN(s.rir) ? 1 : s.rir }))
-    };
-
-    setLogs(prev => [...prev, newEntry]);
-    setDraftSetsByEx(prev => {
-      const copy = { ...prev };
-      delete copy[exId];
-      return copy;
-    });
-
-    if (prevMetrics && prevMetrics.avgE1RM > 0) {
-      const diffPct = (((newMetrics.avgE1RM - prevMetrics.avgE1RM) / prevMetrics.avgE1RM) * 100).toFixed(1);
-      if (parseFloat(diffPct) > 0) {
-        showToast(`🏆 НОВ РЕКОРД! e1RM: ${newMetrics.avgE1RM} кг (+${diffPct}% прогрес)!`);
-      } else {
-        showToast(`Записано! e1RM: ${newMetrics.avgE1RM} кг (${diffPct}%)`);
-      }
-    } else {
-      showToast(`Записано! Начален e1RM: ${newMetrics.avgE1RM} кг`);
-    }
-  };
-
-  const handleDeleteLog = id => {
-    setLogs(prev => prev.filter(l => l.id !== id));
-    showToast('Записът е изтрит.');
-  };
-
-  // Export & Import JSON Backup
-  const handleExportBackup = () => {
-    const payload = {
-      app: 'HypertrophyOS_PPL',
-      exportedAt: new Date().toISOString(),
-      logs,
-      weights
-    };
-    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `hypertrophy-os-ppl-${new Date().toISOString().split('T')[0]}.json`;
-    a.click();
-    URL.revokeObjectURL(url);
-    showToast('Архивният файл (.json) е свален!');
-  };
-
-  const handleImportBackup = e => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = evt => {
+    const MemoryStore = {};
+    function safeGet(key, fallback) {
       try {
-        const parsed = JSON.parse(evt.target.result);
-        if (Array.isArray(parsed.logs)) setLogs(parsed.logs);
-        if (Array.isArray(parsed.weights)) setWeights(parsed.weights);
-        showToast('Данните са възстановени успешно!');
-      } catch {
-        showToast('Невалиден бекъп файл.', 'error');
+        const val = window.localStorage ? localStorage.getItem(key) : MemoryStore[key];
+        return val ? JSON.parse(val) : fallback;
+      } catch (e) {
+        return MemoryStore[key] ? JSON.parse(MemoryStore[key]) : fallback;
+      }
+    }
+    function safeSet(key, obj) {
+      const str = JSON.stringify(obj);
+      MemoryStore[key] = str;
+      try {
+        if (window.localStorage) localStorage.setItem(key, str);
+      } catch (e) {}
+    }
+
+    const STORAGE_LOGS = "hypertrophy_os_live_logs_v1";
+    const STORAGE_WEIGHTS = "hypertrophy_os_live_weights_v1";
+
+    let state = {
+      logs: safeGet(STORAGE_LOGS, []),
+      weights: safeGet(STORAGE_WEIGHTS, []),
+      activeTab: "workout",
+      activeSplit: "push",
+      sessionDate: new Date().toISOString().split("T")[0],
+      selectedExBySlot: {},
+      draftSetsByEx: {},
+      chartExerciseId: "barbell_back_squat",
+      newWeightDate: new Date().toISOString().split("T")[0],
+      toast: null,
+      timerPreset: 120,
+      timerSeconds: 120,
+      timerRunning: false
+    };
+
+    let timerInterval = null;
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m + ":" + (s < 10 ? "0" + s : s);
+    }
+
+    function updateTimerDOM() {
+      const disp = document.getElementById("timerDisp");
+      if (disp) {
+        disp.textContent = formatSeconds(state.timerSeconds);
+        if (state.timerSeconds === 0) disp.classList.add("done");
+        else disp.classList.remove("done");
+      }
+      const toggleBtn = document.getElementById("timerToggleBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = state.timerRunning ? "⏸ Пауза" : "▶ Старт";
+      }
+    }
+
+    window.setTimerPreset = function(sec) {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      state.timerPreset = sec;
+      state.timerSeconds = sec;
+      state.timerRunning = true;
+      render();
+      timerInterval = setInterval(function() {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          updateTimerDOM();
+          if (state.timerSeconds === 0) {
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            showToast("⏱ Почивката изтече! Готов си за следващата серия.");
+          }
+        }
+      }, 1000);
+    };
+
+    window.toggleTimer = function() {
+      if (state.timerRunning) {
+        state.timerRunning = false;
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        updateTimerDOM();
+      } else {
+        if (state.timerSeconds === 0) state.timerSeconds = state.timerPreset;
+        state.timerRunning = true;
+        updateTimerDOM();
+        timerInterval = setInterval(function() {
+          if (state.timerSeconds > 0) {
+            state.timerSeconds--;
+            updateTimerDOM();
+            if (state.timerSeconds === 0) {
+              state.timerRunning = false;
+              clearInterval(timerInterval);
+              timerInterval = null;
+              showToast("⏱ Почивката изтече! Готов си за следващата серия.");
+            }
+          }
+        }, 1000);
       }
     };
-    reader.readAsText(file);
-    e.target.value = '';
-  };
 
-  const handleClearAllData = () => {
-    setLogs([]);
-    setWeights([{ id: 'w_start', date: new Date().toISOString().split('T')[0], weight: 70.0 }]);
-    setDraftSetsByEx({});
-    setConfirmResetModal(false);
-    showToast('Всички примерни данни са изчистени. Стартираш начисто от 70.0 кг!');
-  };
+    window.resetTimer = function() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      state.timerRunning = false;
+      state.timerSeconds = state.timerPreset;
+      updateTimerDOM();
+    };
 
-  const handleRestoreDemoData = () => {
-    setLogs(SAMPLE_LOGS);
-    setWeights(SAMPLE_WEIGHTS);
-    setDraftSetsByEx({});
-    setConfirmResetModal(false);
-    showToast('Примерните демо данни са заредени отново.');
-  };
-
-  // Exercise chart data
-  const exerciseChartData = useMemo(() => {
-    const filtered = logs
-      .filter(l => l.exerciseId === chartExerciseId)
-      .sort((a, b) => new Date(a.date) - new Date(b.date));
-
-    return filtered.map((item, idx) => {
-      const m = calcSessionMetrics(item.sets);
-      const prevM = idx > 0 ? calcSessionMetrics(filtered[idx - 1].sets) : null;
-      const pctChange =
-        prevM && prevM.avgE1RM > 0 ? +(((m.avgE1RM - prevM.avgE1RM) / prevM.avgE1RM) * 100).toFixed(1) : 0;
-      return {
-        date: item.date,
-        avgE1RM: m.avgE1RM,
-        tonnage: m.tonnage,
-        pctChange,
-        setsSummary: item.sets.map(s => `${s.w}кг×${s.r}`).join(', ')
-      };
-    });
-  }, [logs, chartExerciseId]);
-
-  // Lean Bulk analytics
-  const weightAnalytics = useMemo(() => {
-    const sorted = [...weights].sort((a, b) => new Date(a.date) - new Date(b.date));
-    if (sorted.length === 0) {
-      return {
-        sorted: [],
-        current: 70.0,
-        weeklyRate: 0,
-        status: 'Няма данни',
-        advice: 'Въведи текущото си сутрешно тегло.',
-        badge: 'bg-slate-800 text-slate-300 border-slate-700',
-        remaining: 8.0,
-        estWeeks: null
-      };
+    function showToast(msg, type) {
+      state.toast = { msg: msg, type: type || "success" };
+      render();
+      setTimeout(function() { state.toast = null; render(); }, 3500);
     }
-    const current = sorted[sorted.length - 1].weight;
-    const first = sorted[0];
-    const last = sorted[sorted.length - 1];
-    const daysDiff = Math.max(1, (new Date(last.date) - new Date(first.date)) / (1000 * 60 * 60 * 24));
-    const weeks = daysDiff / 7;
-    const weeklyRate = sorted.length > 1 ? +((last.weight - first.weight) / weeks).toFixed(2) : 0;
 
-    let status = 'Оптимален Lean Bulk';
-    let advice = 'Темпът ти е точно в целта (+250–350 г/седм.). Продължавай със същите калории.';
-    let badge = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+    function calcSetE1RM(weight, reps, rir) {
+      const w = parseFloat(weight) || 0;
+      const r = parseFloat(reps) || 0;
+      const res = Math.max(0, Math.min(5, isNaN(parseFloat(rir)) ? 1 : parseFloat(rir)));
+      if (w <= 0 || r <= 0) return 0;
+      return w * (1 + (r + res) / 30);
+    }
 
-    if (sorted.length > 1) {
-      if (weeklyRate < 0.2) {
-        status = 'Под целта (< 200 г/седм.)';
-        advice = 'Качваш по-бавно от планираното. Добави +150–200 kcal дневно (основно от въглехидрати).';
-        badge = 'bg-amber-500/20 text-amber-300 border-amber-500/40';
-      } else if (weeklyRate > 0.4) {
-        status = 'Над целта (> 400 г/седм.)';
-        advice = 'Качваш малко по-бързо (риск от излишни мазнини). Намали дневния прием със 100–150 kcal.';
-        badge = 'bg-rose-500/20 text-rose-300 border-rose-500/40';
+    function calcSessionMetrics(sets) {
+      if (!sets || !sets.length) return { avgE1RM: 0, tonnage: 0, totalSets: 0 };
+      let sum = 0, ton = 0, cnt = 0;
+      for (let i = 0; i < sets.length; i++) {
+        const w = parseFloat(sets[i].w) || 0;
+        const r = parseFloat(sets[i].r) || 0;
+        if (w > 0 && r > 0) {
+          sum += calcSetE1RM(w, r, sets[i].rir);
+          ton += w * r;
+          cnt++;
+        }
+      }
+      return { avgE1RM: cnt ? +(sum / cnt).toFixed(2) : 0, tonnage: +ton.toFixed(1), totalSets: cnt };
+    }
+
+    function computeNextTarget(exId) {
+      const ex = EXERCISES_DB[exId];
+      if (!ex) return null;
+      const history = state.logs.filter(l => l.exerciseId === exId).sort((a, b) => new Date(a.date) - new Date(b.date));
+      if (!history.length) {
+        return {
+          hasHistory: false,
+          recWeight: null,
+          recReps: ex.repRange[0] + "–" + ex.repRange[1],
+          action: "Първа сесия",
+          reason: "Намери работна тежест за " + ex.sets + "x" + ex.repRange[0] + "–" + ex.repRange[1] + " при " + ex.targetRir + " RIR.",
+          badgeClass: "badge"
+        };
+      }
+      const last = history[history.length - 1];
+      const minRep = ex.repRange[0], maxRep = ex.repRange[1];
+      const valid = last.sets.filter(s => (parseFloat(s.w) || 0) > 0 && (parseFloat(s.r) || 0) > 0);
+      if (!valid.length) return null;
+      const topW = Math.max.apply(null, valid.map(s => parseFloat(s.w)));
+      const hitTop = valid.length >= ex.sets && valid.every(s => parseFloat(s.r) >= maxRep && parseFloat(s.w) >= topW);
+      const belowMin = valid.some(s => parseFloat(s.r) < minRep);
+      const repsStr = valid.map(s => s.r).join("/");
+
+      if (hitTop) {
+        const nextW = +(topW + ex.step).toFixed(2);
+        return {
+          hasHistory: true, lastWeight: topW, lastReps: repsStr, recWeight: nextW,
+          recReps: minRep === maxRep ? "" + maxRep : minRep + "–" + maxRep,
+          action: "Вдигни тежестта (+" + ex.step + " кг)",
+          reason: "Изпълни " + ex.sets + "x" + maxRep + " на " + topW + " кг. Днес качи на " + nextW + " кг.",
+          badgeClass: "badge badge-green"
+        };
+      } else if (belowMin) {
+        return {
+          hasHistory: true, lastWeight: topW, lastReps: repsStr, recWeight: topW,
+          recReps: minRep + "–" + maxRep,
+          action: "Задръж & Стабилизирай",
+          reason: "Последната сесия (" + repsStr + ") беше под " + minRep + " повт. Запази " + topW + " кг.",
+          badgeClass: "badge badge-amber"
+        };
+      } else {
+        return {
+          hasHistory: true, lastWeight: topW, lastReps: repsStr, recWeight: topW,
+          recReps: minRep === maxRep ? "" + maxRep : minRep + "–" + maxRep,
+          action: "Добави повторения (+1 rep)",
+          reason: "Запази " + topW + " кг и се стреми към +1 повторение в сериите (предишна: " + repsStr + ").",
+          badgeClass: "badge badge-indigo"
+        };
       }
     }
 
-    const goalTarget = 78.0;
-    const remaining = Math.max(0, +(goalTarget - current).toFixed(1));
-    const estWeeks = weeklyRate > 0.05 ? Math.ceil(remaining / weeklyRate) : null;
+    function analyzePerformance() {
+      const dates = Array.from(new Set(state.logs.map(l => l.date))).sort();
+      const totalWorkouts = dates.length;
+      let totalTonnage = 0, totalSets = 0;
+      const byEx = {};
+      state.logs.forEach(l => {
+        const m = calcSessionMetrics(l.sets);
+        totalTonnage += m.tonnage;
+        totalSets += m.totalSets;
+        if (!byEx[l.exerciseId]) byEx[l.exerciseId] = [];
+        byEx[l.exerciseId].push(l);
+      });
 
-    return { sorted, current, weeklyRate, status, advice, badge, remaining, estWeeks };
-  }, [weights]);
+      const trends = [];
+      let prCount = 0;
+      Object.keys(byEx).forEach(exId => {
+        const sLogs = byEx[exId].sort((a, b) => new Date(a.date) - new Date(b.date));
+        if (sLogs.length >= 2) {
+          const m1 = calcSessionMetrics(sLogs[0].sets);
+          const m2 = calcSessionMetrics(sLogs[sLogs.length - 1].sets);
+          const pct = m1.avgE1RM > 0 ? +(((m2.avgE1RM - m1.avgE1RM) / m1.avgE1RM) * 100).toFixed(1) : 0;
+          if (pct > 0) prCount++;
+          trends.push({
+            name: EXERCISES_DB[exId] ? EXERCISES_DB[exId].name : exId,
+            first: m1.avgE1RM, last: m2.avgE1RM, pct: pct
+          });
+        }
+      });
+      trends.sort((a, b) => b.pct - a.pct);
 
-  const handleAddWeight = e => {
-    e.preventDefault();
-    const val = parseFloat(newWeightVal);
-    if (isNaN(val) || val < 40 || val > 200) {
-      showToast('Въведи валидно тегло в кг.', 'error');
-      return;
+      const sortedW = [...state.weights].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const startW = sortedW.length ? sortedW[0].weight : 70.0;
+      const currentW = sortedW.length ? sortedW[sortedW.length - 1].weight : 70.0;
+      const gainedKg = +(currentW - startW).toFixed(1);
+      const goalPct = Math.min(100, Math.max(0, Math.round(((currentW - 70.0) / 8.0) * 100)));
+
+      let score = 35 + Math.min(30, totalWorkouts * 2) + (trends.length ? Math.round((prCount / trends.length) * 25) : 0) + (gainedKg > 0 ? 10 : 0);
+      score = Math.min(100, score);
+
+      let rankTitle = "Възходяща Инерция (Building Momentum)";
+      if (score >= 85) rankTitle = "Елитна Прогресия (Hypertrophy Machine)";
+      else if (score >= 65) rankTitle = "Висок Импулс (Consistent Builder)";
+
+      const maxSquat = state.logs
+        .filter(l => l.exerciseId === "barbell_back_squat")
+        .reduce((mx, l) => Math.max(mx, Math.max.apply(null, l.sets.map(s => parseFloat(s.w) || 0))), 0);
+
+      const maxInclineDB = state.logs
+        .filter(l => l.exerciseId === "incline_db_press")
+        .reduce((mx, l) => Math.max(mx, Math.max.apply(null, l.sets.map(s => parseFloat(s.w) || 0))), 0);
+
+      const tonnageTons = +(totalTonnage / 1000).toFixed(1);
+
+      const rawBadges = [
+        { icon: "🔄", tier: "Bronze", title: "PPL Ритъм (12 сесии)", desc: "Завършени 4 пълни цикъла Push → Pull → Legs", cur: totalWorkouts, target: 12, unit: " сесии" },
+        { icon: "🔥", tier: "Silver", title: "Желязна Постоянност (30 сесии)", desc: "10 пълни PPL цикъла без пропускане (~6 седмици)", cur: totalWorkouts, target: 30, unit: " сесии" },
+        { icon: "🏋️", tier: "Bronze", title: "Клуб 50 Тона", desc: "Натрупан общ работен тонаж от 50,000 кг", cur: tonnageTons, target: 50, unit: " т" },
+        { icon: "⚡", tier: "Elite", title: "Клуб 150 Тона (Elite Volume)", desc: "150,000 кг вдигнато желязо по програмата", cur: tonnageTons, target: 150, unit: " т" },
+        { icon: "🦵", tier: "Silver", title: "Squat Beast: 120 кг (5×5)", desc: "Работни серии на конвенционален клек с 120+ кг", cur: maxSquat, target: 120, unit: " кг" },
+        { icon: "👑", tier: "Elite", title: "Squat Elite: 130+ кг (5×5)", desc: "Дългосрочен силов връх на клека за твоята категория", cur: maxSquat, target: 130, unit: " кг" },
+        { icon: "💪", tier: "Silver", title: "Incline Press: 32+ кг дъмбели", desc: "Работни серии с 32+ кг на ръка на наклонена лежанка", cur: maxInclineDB, target: 32, unit: " кг" },
+        { icon: "⚖️", tier: "Silver", title: "Междинна спирка: 74.0 кг", desc: "Половината път от Lean Bulk целта (+4.0 кг чисто качване)", cur: currentW, target: 74.0, unit: " кг", base: 70.0 },
+        { icon: "🏆", tier: "Mission Complete", title: "Финална цел: 78.0 кг", desc: "Достигане на целевото тегло 78.0 кг при контролиран темп", cur: currentW, target: 78.0, unit: " кг", base: 70.0 }
+      ];
+
+      const badges = rawBadges.map(b => {
+        const unlocked = b.cur >= b.target;
+        let pct = 0;
+        if (b.base !== undefined) {
+          pct = Math.min(100, Math.max(0, Math.round(((b.cur - b.base) / (b.target - b.base)) * 100)));
+        } else {
+          pct = Math.min(100, Math.max(0, Math.round((b.cur / b.target) * 100)));
+        }
+        return { icon: b.icon, tier: b.tier, title: b.title, desc: b.desc, cur: b.cur, target: b.target, unit: b.unit, unlocked: unlocked, pct: pct };
+      });
+
+      const quotes = [
+        "След 6 години стаж всеки +1% в e1RM при чиста техника е реална нова мускулна тъкан.",
+        "Мено Хенсълман: „Постоянството в прогресивното претоварване винаги побеждава перфектната програма на хартия.“",
+        "Днес може да не видиш разлика в огледалото, но +2.5 кг на клека е физическото доказателство, че растеш.",
+        "Почивният ден след Legs (3 ON / 1 OFF) е моментът, в който протеиновият синтез изгражда мускулите ти."
+      ];
+
+      return {
+        totalWorkouts, totalTonnage: Math.round(totalTonnage), totalSets, prCount, trends,
+        startW, currentW, gainedKg, goalPct, score, rankTitle, badges,
+        quote: quotes[totalWorkouts % quotes.length]
+      };
     }
-    setWeights(prev => [...prev, { id: `w_${Date.now()}`, date: newWeightDate, weight: +val.toFixed(1) }]);
-    setNewWeightVal('');
-    showToast(`Теглото (${val.toFixed(1)} кг) е записано!`);
-  };
 
-  const currentSplitObj = WORKOUT_SPLITS[activeSplit];
+    function getDraftSets(exId) {
+      if (state.draftSetsByEx[exId]) return state.draftSetsByEx[exId];
+      const ex = EXERCISES_DB[exId];
+      const target = computeNextTarget(exId);
+      const defW = target && target.recWeight ? target.recWeight : "";
+      const defR = ex.repRange[0];
+      const arr = [];
+      for (let i = 0; i < ex.sets; i++) arr.push({ w: defW, r: defR, rir: 1 });
+      state.draftSetsByEx[exId] = arr;
+      return arr;
+    }
 
-  return (
-    <div className="min-h-screen bg-[#090d16] text-slate-100 pb-16">
-      {/* Toast Notification */}
-      {toast && (
-        <div
-          className={`fixed bottom-5 right-5 z-50 flex items-center gap-2.5 px-4 py-3 rounded-xl shadow-2xl border text-sm font-medium transition-all ${
-            toast.type === 'error'
-              ? 'bg-rose-950/95 border-rose-500/50 text-rose-200'
-              : 'bg-emerald-950/95 border-emerald-500/50 text-emerald-200'
-          }`}
-        >
-          {toast.type === 'error' ? (
-            <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
-          ) : (
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-          )}
-          <span>{toast.msg}</span>
-        </div>
-      )}
+    function renderChartSVG(points, key, unit, color) {
+      if (!points || !points.length) {
+        return '<div class="guidance" style="text-align:center;padding:24px;">Няма достатъчно данни за графика.</div>';
+      }
+      const w = 620, h = 200, pL = 44, pR = 20, pT = 22, pB = 30;
+      const cW = w - pL - pR, cH = h - pT - pB;
+      const vals = points.map(p => p[key]);
+      const minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+      const span = maxV - minV || 1;
+      const yMin = minV - span * 0.15, yMax = maxV + span * 0.15, yR = yMax - yMin || 1;
+      const getX = i => points.length === 1 ? pL + cW / 2 : pL + (i / (points.length - 1)) * cW;
+      const getY = v => pT + cH - ((v - yMin) / yR) * cH;
+      const path = points.map((pt, i) => (i === 0 ? "M " : "L ") + getX(i).toFixed(1) + " " + getY(pt[key]).toFixed(1)).join(" ");
 
-      {/* Confirmation Modal for Reset */}
-      {confirmResetModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-slate-900 border border-slate-700 rounded-2xl max-w-md w-full p-5 space-y-4 shadow-2xl">
-            <h3 className="text-lg font-bold text-white">Управление на данните</h3>
-            <p className="text-sm text-slate-300 leading-relaxed">
-              Избери дали искаш да изчистиш примерните данни и да започнеш своя PPL дневник начисто от 70.0 кг, или да възстановиш демо данните.
-            </p>
-            <div className="flex flex-col sm:flex-row gap-2.5 pt-2">
-              <button
-                onClick={handleClearAllData}
-                className="flex-1 bg-rose-600 hover:bg-rose-500 text-white font-bold text-xs py-2.5 px-3 rounded-xl transition"
-              >
-                Изчисти всичко (Старт начисто)
-              </button>
-              <button
-                onClick={handleRestoreDemoData}
-                className="flex-1 bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs py-2.5 px-3 rounded-xl transition"
-              >
-                Зареди демо данни
-              </button>
-              <button
-                onClick={() => setConfirmResetModal(false)}
-                className="bg-slate-950 hover:bg-slate-800 text-slate-400 font-semibold text-xs py-2.5 px-3 rounded-xl border border-slate-800 transition"
-              >
-                Отказ
-              </button>
+      let svg = '<div style="overflow-x:auto;margin-top:12px;"><svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;min-width:380px;height:auto;">';
+      [0, 0.5, 1].forEach(t => {
+        const val = +(yMin + t * yR).toFixed(1);
+        const y = getY(val);
+        svg += '<line x1="' + pL + '" y1="' + y + '" x2="' + (w - pR) + '" y2="' + y + '" stroke="#1e293b" stroke-dasharray="3 3"/>';
+        svg += '<text x="' + (pL - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="#94a3b8" font-size="11">' + val + '</text>';
+      });
+      if (points.length > 1) {
+        svg += '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round"/>';
+      }
+      points.forEach((pt, i) => {
+        const cx = getX(i), cy = getY(pt[key]);
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#090d16" stroke="' + color + '" stroke-width="2.5"/>';
+        svg += '<text x="' + cx + '" y="' + (cy - 9) + '" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + pt[key] + unit + '</text>';
+        svg += '<text x="' + cx + '" y="' + (h - 6) + '" text-anchor="middle" fill="#64748b" font-size="10">' + pt.date.slice(5) + '</text>';
+      });
+      svg += '</svg></div>';
+      return svg;
+    }
+
+    window.setTab = function(t) { state.activeTab = t; render(); };
+    window.setSplit = function(s) { state.activeSplit = s; render(); };
+    window.setDate = function(d) { state.sessionDate = d; };
+    window.changeSlot = function(slotId, exId) { state.selectedExBySlot[slotId] = exId; render(); };
+    window.updSet = function(exId, idx, field, val) { getDraftSets(exId)[idx][field] = val; };
+    window.addSet = function(exId) {
+      const arr = getDraftSets(exId);
+      const last = arr[arr.length - 1] || { w: "", r: 10, rir: 1 };
+      arr.push({ w: last.w, r: last.r, rir: last.rir });
+      render();
+    };
+    window.delSet = function(exId, idx) {
+      const arr = getDraftSets(exId);
+      if (arr.length > 1) { arr.splice(idx, 1); render(); }
+    };
+    window.saveEx = function(exId) {
+      const arr = getDraftSets(exId);
+      const valid = [];
+      for (let i = 0; i < arr.length; i++) {
+        const w = parseFloat(arr[i].w), r = parseInt(arr[i].r, 10), rir = parseFloat(arr[i].rir);
+        if (!isNaN(w) && w > 0 && !isNaN(r) && r > 0) {
+          valid.push({ w: w, r: r, rir: isNaN(rir) ? 1 : rir });
+        }
+      }
+      if (!valid.length) { showToast("Въведи тежест и повторения поне за 1 серия.", "error"); return; }
+
+      const prevLogs = state.logs.filter(l => l.exerciseId === exId).sort((a, b) => new Date(a.date) - new Date(b.date));
+      const prevM = prevLogs.length ? calcSessionMetrics(prevLogs[prevLogs.length - 1].sets) : null;
+      const newM = calcSessionMetrics(valid);
+
+      state.logs.push({
+        id: "log_" + Date.now(),
+        date: state.sessionDate,
+        split: state.activeSplit,
+        exerciseId: exId,
+        sets: valid
+      });
+      delete state.draftSetsByEx[exId];
+      safeSet(STORAGE_LOGS, state.logs);
+
+      if (prevM && prevM.avgE1RM > 0) {
+        const diff = (((newM.avgE1RM - prevM.avgE1RM) / prevM.avgE1RM) * 100).toFixed(1);
+        showToast((parseFloat(diff) > 0 ? "🏆 НОВ РЕКОРД! " : "Записано! ") + "e1RM: " + newM.avgE1RM + " кг (" + (parseFloat(diff) >= 0 ? "+" : "") + diff + "%)");
+      } else {
+        showToast("Записано! Начален e1RM: " + newM.avgE1RM + " кг");
+      }
+    };
+    window.delLog = function(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      safeSet(STORAGE_LOGS, state.logs);
+      showToast("Записът е изтрит.");
+    };
+    window.setChartEx = function(id) { state.chartExerciseId = id; render(); };
+    window.addWeight = function() {
+      const wEl = document.getElementById("wIn");
+      const dEl = document.getElementById("dIn");
+      const val = parseFloat(wEl ? wEl.value : "");
+      if (isNaN(val) || val < 40 || val > 200) { showToast("Въведи валидно тегло в кг.", "error"); return; }
+      state.weights.push({ id: "w_" + Date.now(), date: dEl.value || state.newWeightDate, weight: +val.toFixed(1) });
+      safeSet(STORAGE_WEIGHTS, state.weights);
+      showToast("Теглото (" + val.toFixed(1) + " кг) е записано!");
+    };
+    window.exportData = function() {
+      const dataStr = JSON.stringify({ logs: state.logs, weights: state.weights }, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hypertrophy-os-backup-" + new Date().toISOString().split("T")[0] + ".json";
+      a.click();
+      showToast("Архивният файл е свален!");
+    };
+    window.importData = function(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = function(ev) {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (Array.isArray(p.logs)) state.logs = p.logs;
+          if (Array.isArray(p.weights)) state.weights = p.weights;
+          safeSet(STORAGE_LOGS, state.logs);
+          safeSet(STORAGE_WEIGHTS, state.weights);
+          showToast("Данните са възстановени!");
+        } catch (err) { showToast("Грешен файл.", "error"); }
+      };
+      r.readAsText(f);
+    };
+    window.resetData = function() {
+      if (confirm("Изчистване на всички записи?")) {
+        state.logs = [];
+        state.weights = [];
+        state.draftSetsByEx = {};
+        safeSet(STORAGE_LOGS, []);
+        safeSet(STORAGE_WEIGHTS, []);
+        showToast("Дневникът е изчистен!");
+      }
+    };
+
+    function render() {
+      const root = document.getElementById("app");
+      const analysis = analyzePerformance();
+      const activeSplitObj = WORKOUT_SPLITS[state.activeSplit];
+
+      let bodyHtml = "";
+
+      if (state.activeTab === "workout") {
+        bodyHtml += `
+          <div class="timer-bar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:12px;color:#94a3b8;font-weight:700;">⏱ ПОЧИВКА:</span>
+              <span id="timerDisp" class="timer-display ${state.timerSeconds === 0 ? "done" : ""}">${formatSeconds(state.timerSeconds)}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <button class="btn ${state.timerPreset === 90 ? "btn-timer-active" : ""}" onclick="setTimerPreset(90)">90 сек</button>
+              <button class="btn ${state.timerPreset === 120 ? "btn-timer-active" : ""}" onclick="setTimerPreset(120)">2 мин</button>
+              <button class="btn ${state.timerPreset === 180 ? "btn-timer-active" : ""}" onclick="setTimerPreset(180)">3 мин</button>
+              <button id="timerToggleBtn" class="btn" style="border-color:#10b981;color:#6ee7b7;" onclick="toggleTimer()">${state.timerRunning ? "⏸ Пауза" : "▶ Старт"}</button>
+              <button class="btn" onclick="resetTimer()">↺</button>
             </div>
           </div>
-        </div>
-      )}
 
-      {/* Top Header */}
-      <header className="border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-md sticky top-0 z-30">
-        <div className="max-w-5xl mx-auto px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center shadow-lg shadow-indigo-500/20">
-              <Dumbbell className="w-5 h-5 text-slate-950" />
+          <div class="momentum-banner">
+            <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:220px;">
+              <div class="score-box">${analysis.score}</div>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#fff;">${analysis.rankTitle} <span style="color:#34d399;font-size:11px;">(${analysis.currentW} / 78 кг)</span></div>
+                <div style="font-size:11px;color:#cbd5e1;font-style:italic;margin-top:2px;">„${analysis.quote}“</div>
+              </div>
             </div>
+            <button class="btn" style="border-color:#6366f1;color:#a5b4fc;" onclick="setTab('coach')">9 Цели →</button>
+          </div>
+
+          <div style="margin-top:16px;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;">
+            Избери тренировка за днес:
+          </div>
+          <div class="split-grid">
+            ${Object.values(WORKOUT_SPLITS).map(item => `
+              <button class="split-card ${state.activeSplit === item.id ? "active" : ""}" onclick="setSplit('${item.id}')">
+                <div style="font-weight:800;font-size:13px;">${item.label}</div>
+                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${item.subtitle}</div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+
+        activeSplitObj.slots.forEach((slot, idx) => {
+          const exId = state.selectedExBySlot[slot.slotId] || slot.defaultEx;
+          const ex = EXERCISES_DB[exId];
+          const target = computeNextTarget(exId);
+          const sets = getDraftSets(exId);
+
+          const titleHtml = slot.options.length > 1
+            ? `<select class="ex-select" onchange="changeSlot('${slot.slotId}', this.value)">
+                ${slot.options.map(o => `<option value="${o}" ${o === exId ? "selected" : ""}>${EXERCISES_DB[o].name} ${o === slot.defaultEx ? "(Основно)" : "(Алтернатива)"}</option>`).join("")}
+               </select>`
+            : `<div class="ex-title">${ex.name}</div>`;
+
+          bodyHtml += `
+            <div class="card">
+              <div class="card-header">
+                <div style="flex:1;">
+                  <div class="ex-meta">#${idx + 1} • ${ex.category} • ${ex.sets} × ${ex.repRange[0] === ex.repRange[1] ? ex.repRange[0] : ex.repRange[0] + "–" + ex.repRange[1]} повт. (${ex.targetRir} RIR)</div>
+                  ${titleHtml}
+                </div>
+                ${target ? `<span class="${target.badgeClass}">${target.action}</span>` : ""}
+              </div>
+
+              ${target ? `
+                <div class="guidance">
+                  <div>🎯 <strong>Днешна цел:</strong> ${target.recWeight ? target.recWeight + " кг" : "Избери тежест"} × ${target.recReps} повт. <span style="color:#94a3b8;">(${ex.unitNote})</span></div>
+                  <p>${target.reason}</p>
+                  <p class="note">Форм-чек: ${ex.notes}</p>
+                </div>
+              ` : ""}
+
+              <div class="set-row set-header">
+                <div>Серия</div><div>Тежест (кг)</div><div>Повт.</div><div>RIR</div><div></div>
+              </div>
+              ${sets.map((s, sIdx) => `
+                <div class="set-row">
+                  <div style="font-weight:700;font-size:13px;color:#cbd5e1;">#${sIdx + 1}</div>
+                  <div><input type="number" step="0.5" value="${s.w}" placeholder="кг" oninput="updSet('${exId}', ${sIdx}, 'w', this.value)" /></div>
+                  <div><input type="number" value="${s.r}" placeholder="повт." oninput="updSet('${exId}', ${sIdx}, 'r', this.value)" /></div>
+                  <div>
+                    <select onchange="updSet('${exId}', ${sIdx}, 'rir', this.value)">
+                      ${[0, 0.5, 1, 1.5, 2, 3].map(v => `<option value="${v}" ${Number(s.rir) === v ? "selected" : ""}>${v}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div style="text-align:right;"><button class="btn" style="padding:5px 8px;" onclick="delSet('${exId}', ${sIdx})">✕</button></div>
+                </div>
+              `).join("")}
+
+              <div class="card-footer">
+                <button class="btn" onclick="addSet('${exId}')">+ Серия</button>
+                <button class="btn btn-primary" onclick="saveEx('${exId}')">✓ Запиши & Изчисли прогрес</button>
+              </div>
+            </div>
+          `;
+        });
+      } else if (state.activeTab === "coach") {
+        const unlockedCount = analysis.badges.filter(b => b.unlocked).length;
+        bodyHtml += `
+          <div class="card" style="margin-top:16px;">
+            <div style="font-size:11px;color:#a5b4fc;font-weight:700;text-transform:uppercase;">AI Performance & Long-Term Roadmap</div>
+            <div style="font-size:20px;font-weight:800;color:#fff;margin-top:4px;">${analysis.rankTitle}</div>
+            <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">Momentum Score: <strong style="color:#a5b4fc;">${analysis.score} / 100</strong></div>
+
+            <div class="guidance" style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span>Път към финалната цел: <strong>70.0 кг ➔ 78.0 кг</strong></span>
+                <span style="color:#34d399;font-weight:700;">${analysis.currentW} кг (${analysis.goalPct}%)</span>
+              </div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${analysis.goalPct}%;"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;">
+                <span>Старт: 70.0 кг</span>
+                <span>Качени: +${analysis.gainedKg} кг</span>
+                <span>Цел: 76–80 кг</span>
+              </div>
+            </div>
+
+            <div class="kpi-grid kpi-grid-4">
+              <div class="kpi-box"><div class="kpi-label">Тренировки</div><div class="kpi-val">${analysis.totalWorkouts}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Упражнения с ръст</div><div class="kpi-val" style="color:#34d399;">${analysis.prCount} / ${analysis.trends.length}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Общ тонаж</div><div class="kpi-val" style="color:#a5b4fc;">${(analysis.totalTonnage / 1000).toFixed(1)} т</div></div>
+              <div class="kpi-box"><div class="kpi-label">Отключени цели</div><div class="kpi-val" style="color:#fcd34d;">${unlockedCount} / ${analysis.badges.length}</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ex-title">🏅 9 Дългосрочни постижения до целта 78.0 кг</div>
+            <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Всяка цел има собствен прогрес-бар и се отключва при достигане на реалния резултат.</div>
+            <div class="badges-grid">
+              ${analysis.badges.map(b => `
+                <div class="ach-card ${b.unlocked ? "unlocked" : "locked"}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:22px;">${b.icon}</span>
+                    <span class="${b.unlocked ? "badge badge-green" : "badge"}">${b.unlocked ? "✓ Отключено" : b.tier}</span>
+                  </div>
+                  <div style="font-weight:700;font-size:14px;color:#fff;margin-top:8px;">${b.title}</div>
+                  <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${b.desc}</div>
+                  <div class="progress-bar-bg" style="height:7px;margin-top:10px;">
+                    <div class="progress-bar-fill" style="width:${b.pct}%;"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-top:4px;">
+                    <span>Прогрес: <strong>${b.cur}${b.unit}</strong> / ${b.target}${b.unit}</span>
+                    <span style="color:#a5b4fc;font-weight:700;">${b.pct}%</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ex-title" style="margin-bottom:10px;">📊 Класация по силов прогрес (e1RM %)</div>
+            ${analysis.trends.length ? analysis.trends.map(t => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1e293b;font-size:13px;">
+                <div><strong>${t.name}</strong> <span style="color:#94a3b8;font-size:11px;">(${t.first} ➔ ${t.last} кг)</span></div>
+                <span class="${t.pct > 0 ? "badge badge-green" : "badge"}">${t.pct > 0 ? "+" + t.pct + "%" : t.pct + "%"}</span>
+              </div>
+            `).join("") : '<p style="font-size:12px;color:#94a3b8;">Запиши поне 2 тренировки на упражнение за сравнение.</p>'}
+          </div>
+        `;
+      } else if (state.activeTab === "analytics") {
+        const filtered = state.logs.filter(l => l.exerciseId === state.chartExerciseId).sort((a, b) => new Date(a.date) - new Date(b.date));
+        const pts = filtered.map((it, i) => {
+          const m = calcSessionMetrics(it.sets);
+          const prev = i > 0 ? calcSessionMetrics(filtered[i - 1].sets) : null;
+          const pct = prev && prev.avgE1RM > 0 ? +(((m.avgE1RM - prev.avgE1RM) / prev.avgE1RM) * 100).toFixed(1) : 0;
+          return { date: it.date, avgE1RM: m.avgE1RM, tonnage: m.tonnage, pct: pct, sum: it.sets.map(s => s.w + "×" + s.r).join(", ") };
+        });
+
+        bodyHtml += `
+          <div class="card" style="margin-top:16px;">
+            <div class="ex-title" style="margin-bottom:8px;">Графика на прогреса (e1RM)</div>
+            <select class="ex-select" onchange="setChartEx(this.value)">
+              ${Object.values(EXERCISES_DB).map(ex => `<option value="${ex.id}" ${ex.id === state.chartExerciseId ? "selected" : ""}>${ex.name}</option>`).join("")}
+            </select>
+            ${renderChartSVG(pts, "avgE1RM", " кг", "#6366f1")}
+            ${pts.length ? `
+              <table>
+                <thead><tr><th>Дата</th><th>Серии</th><th>e1RM</th><th>Промяна</th></tr></thead>
+                <tbody>
+                  ${pts.map((r, i) => `
+                    <tr>
+                      <td>${r.date}</td>
+                      <td>${r.sum}</td>
+                      <td><strong>${r.avgE1RM} кг</strong></td>
+                      <td style="color:${r.pct > 0 ? "#34d399" : "#94a3b8"};font-weight:700;">${i === 0 ? "База" : (r.pct > 0 ? "+" : "") + r.pct + "%"}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            ` : ""}
+          </div>
+        `;
+      } else if (state.activeTab === "bulk") {
+        const sortedW = [...state.weights].sort((a, b) => new Date(a.date) - new Date(b.date));
+        const curW = sortedW.length ? sortedW[sortedW.length - 1].weight : 70.0;
+        let rate = 0, st = "Оптимален Lean Bulk", adv = "Темпът ти е точно в целта (+250–350 г/седм.).", bCls = "badge badge-green";
+        if (sortedW.length > 1) {
+          const f = sortedW[0], l = sortedW[sortedW.length - 1];
+          const wks = Math.max(1, (new Date(l.date) - new Date(f.date)) / 86400000) / 7;
+          rate = +((l.weight - f.weight) / wks).toFixed(2);
+          if (rate < 0.20) { st = "Под целта"; adv = "Добави +150–200 kcal дневно."; bCls = "badge badge-amber"; }
+          else if (rate > 0.40) { st = "Над целта"; adv = "Намали приема със 100–150 kcal."; bCls = "badge badge-red"; }
+        }
+        bodyHtml += `
+          <div class="card" style="margin-top:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="ex-title">Lean Bulk (70.0 ➔ 78.0 кг)</div>
+              <span class="${bCls}">${st}</span>
+            </div>
+            <div class="kpi-grid kpi-grid-3">
+              <div class="kpi-box"><div class="kpi-label">Текущо тегло</div><div class="kpi-val">${curW} кг</div></div>
+              <div class="kpi-box"><div class="kpi-label">Седмичен темп</div><div class="kpi-val" style="color:#34d399;">${rate >= 0 ? "+" + rate : rate} кг</div></div>
+              <div class="kpi-box"><div class="kpi-label">До цел 78 кг</div><div class="kpi-val" style="color:#a5b4fc;">${Math.max(0, +(78 - curW).toFixed(1))} кг</div></div>
+            </div>
+            <div class="guidance">💡 ${adv}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;">
+              <input id="dIn" type="date" value="${state.newWeightDate}" />
+              <input id="wIn" type="number" step="0.1" placeholder="Тегло (кг)" style="width:120px;" />
+              <button class="btn btn-emerald" onclick="addWeight()">+ Запиши</button>
+            </div>
+            ${renderChartSVG(sortedW, "weight", " кг", "#10b981")}
+          </div>
+        `;
+      } else if (state.activeTab === "history") {
+        const rev = [...state.logs].sort((a, b) => new Date(b.date) - new Date(a.date));
+        bodyHtml += `
+          <div class="card" style="margin-top:16px;">
+            <div class="ex-title" style="margin-bottom:10px;">История (${state.logs.length} записа)</div>
+            ${rev.length ? rev.map(it => {
+              const ex = EXERCISES_DB[it.exerciseId];
+              const m = calcSessionMetrics(it.sets);
+              return `
+                <div style="padding:10px 0;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <div style="font-size:11px;color:#a5b4fc;font-weight:700;">${it.split.toUpperCase()} • ${it.date}</div>
+                    <div style="font-size:14px;font-weight:700;">${ex ? ex.name : it.exerciseId}</div>
+                    <div style="font-size:12px;color:#cbd5e1;">${it.sets.map(s => s.w + "кг × " + s.r + " (RIR " + s.rir + ")").join(" | ")}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:12px;color:#34d399;font-weight:700;">${m.avgE1RM} кг</div>
+                    <button class="btn btn-danger" style="margin-top:4px;padding:4px 8px;font-size:11px;" onclick="delLog('${it.id}')">Изтрий</button>
+                  </div>
+                </div>
+              `;
+            }).join("") : '<p style="font-size:13px;color:#94a3b8;">Няма записани тренировки.</p>'}
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        ${state.toast ? `<div class="toast ${state.toast.type === "error" ? "error" : ""}">${state.toast.msg}</div>` : ""}
+        <header>
+          <div class="header-top">
             <div>
-              <div className="flex items-center gap-2">
-                <h1 className="text-lg font-bold tracking-tight text-white">HypertrophyOS</h1>
-                <span className="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-indigo-500/15 text-indigo-300 border border-indigo-500/30">
-                  PPL • 3 ON / 1 OFF
-                </span>
-              </div>
-              <p className="text-xs text-slate-400">Science-Based Progression, AI Coach & Lean Bulk Tracker</p>
+              <div class="brand"><span class="dot"></span> HypertrophyOS <span style="font-weight:400;color:#a5b4fc;font-size:13px;">• PPL</span></div>
+              <div class="sub-brand">Manual Split, 9 Milestones & Rest Timer</div>
+            </div>
+            <div class="toolbar">
+              <button class="btn" onclick="exportData()">⬇ Export</button>
+              <button class="btn" onclick="document.getElementById('impFile').click()">⬆ Import</button>
+              <input id="impFile" type="file" accept=".json" style="display:none;" onchange="importData(event)" />
+              <button class="btn btn-danger" onclick="resetData()">Reset</button>
             </div>
           </div>
-
-          {/* Backup & Reset Toolbar */}
-          <div className="flex items-center gap-2">
-            <button
-              onClick={handleExportBackup}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition"
-              title="Свали архивен файл в паметта на устройството"
-            >
-              <Download className="w-3.5 h-3.5 text-emerald-400" />
-              <span>Export</span>
-            </button>
-            <button
-              onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-medium text-slate-200 transition"
-              title="Зареди запазен .json файл"
-            >
-              <Upload className="w-3.5 h-3.5 text-indigo-400" />
-              <span>Import</span>
-            </button>
-            <input
-              ref={fileInputRef}
-              type="file"
-              accept=".json"
-              onChange={handleImportBackup}
-              className="hidden"
-            />
-            <button
-              onClick={() => setConfirmResetModal(true)}
-              className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-rose-950/40 hover:bg-rose-900/50 border border-rose-800/40 text-xs font-medium text-rose-300 transition"
-              title="Изчисти примерните данни"
-            >
-              <RotateCcw className="w-3.5 h-3.5" />
-              <span>Reset</span>
-            </button>
+          <div class="tabs">
+            <button class="tab ${state.activeTab === "workout" ? "active" : ""}" onclick="setTab('workout')">1. Тренировка</button>
+            <button class="tab ${state.activeTab === "coach" ? "active" : ""}" onclick="setTab('coach')">2. Анализ & 9 Цели</button>
+            <button class="tab ${state.activeTab === "analytics" ? "active" : ""}" onclick="setTab('analytics')">3. Графики (%)</button>
+            <button class="tab ${state.activeTab === "bulk" ? "active" : ""}" onclick="setTab('bulk')">4. Тегло (70→78)</button>
+            <button class="tab ${state.activeTab === "history" ? "active" : ""}" onclick="setTab('history')">5. История (${state.logs.length})</button>
           </div>
-        </div>
+        </header>
 
-        {/* Navigation Tabs */}
-        <div className="max-w-5xl mx-auto px-4 flex gap-1 overflow-x-auto">
-          {[
-            { id: 'workout', label: '1. Тренировка & Лог', icon: Dumbbell },
-            { id: 'coach', label: '2. Анализ & 9 Цели', icon: Brain },
-            { id: 'analytics', label: '3. Графики (%)', icon: TrendingUp },
-            { id: 'bulk', label: '4. Lean Bulk (70→78 кг)', icon: Scale },
-            { id: 'history', label: `5. История (${logs.length})`, icon: History }
-          ].map(tab => {
-            const Icon = tab.icon;
-            return (
-              <button
-                key={tab.id}
-                onClick={() => setActiveTab(tab.id)}
-                className={`flex items-center gap-1.5 px-3.5 py-2.5 text-xs sm:text-sm font-medium border-b-2 whitespace-nowrap transition ${
-                  activeTab === tab.id
-                    ? 'border-indigo-500 text-indigo-300 bg-indigo-500/5'
-                    : 'border-transparent text-slate-400 hover:text-slate-200'
-                }`}
-              >
-                <Icon className="w-3.5 h-3.5" />
-                <span>{tab.label}</span>
-              </button>
-            );
-          })}
-        </div>
-      </header>
-
-      <main className="max-w-5xl mx-auto px-4 pt-6">
-        {/* Session Control Bar: Manual Split Selector + Session Date */}
-        <div className="mb-5 p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <span className="px-2.5 py-1 rounded-md bg-indigo-500/15 border border-indigo-500/30 text-indigo-300 text-xs font-semibold">
-              PPL • 3 ON / 1 OFF
-            </span>
-            <div className="flex items-center gap-2">
-              <label htmlFor="topSplitSelect" className="text-xs text-slate-400">
-                Тренировка:
-              </label>
-              <select
-                id="topSplitSelect"
-                value={activeSplit}
-                onChange={e => {
-                  setActiveSplit(e.target.value);
-                  setActiveTab('workout');
-                }}
-                className="bg-slate-950 border border-indigo-500/40 rounded-lg px-2.5 py-1 text-xs font-bold text-indigo-300 focus:outline-none focus:border-indigo-400"
-              >
-                <option value="push">PUSH (Бутащи)</option>
-                <option value="pull">PULL (Дърпащи)</option>
-                <option value="legs">LEGS (Крака)</option>
+        <div class="container">
+          <div class="banner">
+            <div>
+              <div style="font-size:11px;color:#94a3b8;">Активна тренировка (Ръчен избор):</div>
+              <div style="font-size:15px;font-weight:800;color:#a5b4fc;">${activeSplitObj.label}</div>
+              <div style="font-size:11px;color:#64748b;">Ротация 3 ON / 1 OFF • ${activeSplitObj.subtitle}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <select onchange="setSplit(this.value)" style="font-size:12px;padding:6px 8px;">
+                <option value="push" ${state.activeSplit === "push" ? "selected" : ""}>PUSH (Бутащи)</option>
+                <option value="pull" ${state.activeSplit === "pull" ? "selected" : ""}>PULL (Дърпащи)</option>
+                <option value="legs" ${state.activeSplit === "legs" ? "selected" : ""}>LEGS (Крака)</option>
               </select>
+              <input type="date" value="${state.sessionDate}" onchange="setDate(this.value)" style="font-size:12px;padding:6px 8px;" />
             </div>
           </div>
-
-          <div className="flex items-center gap-2">
-            <Calendar className="w-4 h-4 text-slate-400" />
-            <label className="text-xs text-slate-400">Дата:</label>
-            <input
-              type="date"
-              value={sessionDate}
-              onChange={e => setSessionDate(e.target.value)}
-              className="bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-1 text-xs text-slate-200"
-            />
-          </div>
+          ${bodyHtml}
         </div>
+      `;
+    }
 
-        {/* =================================================================== */}
-        {/* TAB 1: ТРЕНИРОВКА & ЛОГ                                             */}
-        {/* =================================================================== */}
-        {activeTab === 'workout' && (
-          <div>
-            {/* Compact Rest Timer Bar */}
-            <div className="mb-4 p-3 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2.5">
-              <div className="flex items-center gap-2.5">
-                <div className={`p-2 rounded-lg border ${restRunning ? 'bg-amber-500/20 border-amber-500/40 text-amber-300' : 'bg-slate-950 border-slate-800 text-slate-400'}`}>
-                  <Timer className="w-4 h-4" />
-                </div>
-                <div>
-                  <div className="text-[11px] text-slate-400 leading-none">Таймер за почивка</div>
-                  <div className={`text-lg font-mono font-extrabold leading-tight mt-0.5 ${restRemaining === 0 ? 'text-emerald-400' : restRunning ? 'text-amber-300' : 'text-white'}`}>
-                    {formatTimer(restRemaining)}
-                  </div>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-1.5">
-                {[
-                  { sec: 90, label: '90с (Изол.)' },
-                  { sec: 120, label: '2м (Горна)' },
-                  { sec: 180, label: '3м (Клек 5x5)' }
-                ].map(p => (
-                  <button
-                    key={p.sec}
-                    onClick={() => startRestPreset(p.sec)}
-                    className={`px-2.5 py-1.5 rounded-lg text-xs font-semibold border transition ${
-                      restDuration === p.sec && restRunning
-                        ? 'bg-indigo-600 border-indigo-400 text-white'
-                        : 'bg-slate-950 hover:bg-slate-800 border-slate-700 text-slate-300'
-                    }`}
-                  >
-                    {p.label}
-                  </button>
-                ))}
-                <button
-                  onClick={() => {
-                    if (restRemaining === 0) setRestRemaining(restDuration);
-                    setRestRunning(r => !r);
-                  }}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200"
-                  title={restRunning ? 'Пауза' : 'Старт'}
-                >
-                  {restRunning ? <Pause className="w-4 h-4 text-amber-400" /> : <Play className="w-4 h-4 text-emerald-400" />}
-                </button>
-                <button
-                  onClick={() => {
-                    setRestRunning(false);
-                    setRestRemaining(restDuration);
-                  }}
-                  className="p-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-400 hover:text-white"
-                  title="Нулирай"
-                >
-                  <RotateCcw className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-
-            {/* Quick Motivation & Momentum Strip */}
-            <div className="mb-5 p-3.5 rounded-xl bg-gradient-to-r from-indigo-950/60 via-slate-900/90 to-emerald-950/40 border border-indigo-500/25 flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-3 flex-1 min-w-[240px]">
-                <div className="w-10 h-10 rounded-xl bg-indigo-500/20 border border-indigo-500/40 flex items-center justify-center font-extrabold text-indigo-300 text-sm shrink-0">
-                  {analysis.momentumScore}
-                </div>
-                <div>
-                  <div className="text-xs font-bold text-white flex flex-wrap items-center gap-2">
-                    <span>{analysis.rankTitle}</span>
-                    <span className="text-[11px] font-normal text-emerald-400">
-                      ({analysis.currentW} кг / 78 кг)
-                    </span>
-                  </div>
-                  <div className="text-[11px] text-slate-300 mt-0.5 italic">„{analysis.dailyQuote}“</div>
-                </div>
-              </div>
-              <button
-                onClick={() => setActiveTab('coach')}
-                className="flex items-center gap-1 px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-xs font-semibold text-indigo-200 transition"
-              >
-                <span>Виж 9-те цели</span>
-                <ChevronRight className="w-3.5 h-3.5" />
-              </button>
-            </div>
-
-            {/* Prominent Manual Split Selector */}
-            <div className="mb-6">
-              <div className="flex items-center justify-between mb-2.5">
-                <span className="text-xs font-bold uppercase tracking-wider text-slate-300">
-                  Избери тренировка за днес:
-                </span>
-                <span className="text-[11px] text-slate-400">
-                  Активна: <strong className="text-indigo-400">{currentSplitObj.label}</strong>
-                </span>
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {Object.values(WORKOUT_SPLITS).map(sp => {
-                  const isSelected = activeSplit === sp.id;
-                  return (
-                    <button
-                      key={sp.id}
-                      onClick={() => setActiveSplit(sp.id)}
-                      className={`p-4 rounded-2xl border text-left transition relative ${
-                        isSelected
-                          ? 'bg-indigo-950/40 border-indigo-500 shadow-lg shadow-indigo-950/40 ring-1 ring-indigo-500/50'
-                          : 'bg-slate-900/60 border-slate-800 hover:border-slate-700 hover:bg-slate-900'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <span className="font-extrabold text-base text-white">{sp.label}</span>
-                        {isSelected ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-indigo-500 text-white text-[10px] font-bold">
-                            <Check className="w-3 h-3" /> Избрана
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-slate-500 font-medium">Избери</span>
-                        )}
-                      </div>
-                      <div className="text-xs text-slate-400 mt-1.5 leading-snug">{sp.subtitle}</div>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Exercise Cards */}
-            <div className="space-y-5">
-              {currentSplitObj.slots.map((slot, index) => {
-                const activeExId = selectedExBySlot[slot.slotId] || slot.defaultEx;
-                const ex = EXERCISES_DB[activeExId];
-                const target = computeNextTarget(activeExId, logs);
-                const draftSets = getDraftSets(activeExId);
-
-                return (
-                  <div
-                    key={slot.slotId}
-                    className="rounded-2xl bg-slate-900/75 border border-slate-800 p-4 sm:p-5 shadow-md"
-                  >
-                    <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3.5 border-b border-slate-800/80">
-                      <div className="flex-1">
-                        <div className="flex flex-wrap items-center gap-2 text-xs text-slate-400 mb-1">
-                          <span className="font-semibold text-indigo-400">#{index + 1}</span>
-                          <span>•</span>
-                          <span>{ex.category}</span>
-                          <span>•</span>
-                          <span>
-                            Таргет: {ex.sets} ×{' '}
-                            {ex.repRange[0] === ex.repRange[1]
-                              ? ex.repRange[0]
-                              : `${ex.repRange[0]}–${ex.repRange[1]}`}{' '}
-                            повт. ({ex.targetRir} RIR)
-                          </span>
-                        </div>
-
-                        {slot.options.length > 1 ? (
-                          <select
-                            value={activeExId}
-                            onChange={e =>
-                              setSelectedExBySlot(prev => ({ ...prev, [slot.slotId]: e.target.value }))
-                            }
-                            className="w-full sm:w-auto bg-slate-950 border border-slate-700 rounded-lg px-3 py-2 text-sm sm:text-base font-bold text-white focus:outline-none focus:border-indigo-500"
-                          >
-                            {slot.options.map(optId => (
-                              <option key={optId} value={optId}>
-                                {EXERCISES_DB[optId].name}{' '}
-                                {optId === slot.defaultEx ? '(Основно)' : '(Алтернатива)'}
-                              </option>
-                            ))}
-                          </select>
-                        ) : (
-                          <h3 className="text-base font-bold text-white">{ex.name}</h3>
-                        )}
-                      </div>
-
-                      {target && (
-                        <div
-                          className={`px-3 py-1.5 rounded-lg border text-xs font-semibold self-start sm:self-center ${target.badge}`}
-                        >
-                          {target.action}
-                        </div>
-                      )}
-                    </div>
-
-                    {/* Algorithm Guidance Box */}
-                    {target && (
-                      <div className="mt-3 p-3 rounded-xl bg-slate-950/70 border border-slate-800/90 text-xs space-y-1">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <span className="text-slate-300 font-medium flex items-center gap-1.5">
-                            <Target className="w-3.5 h-3.5 text-indigo-400" />
-                            <span>
-                              Днешна цел:{' '}
-                              <strong className="text-white">
-                                {target.recWeight ? `${target.recWeight} кг` : 'Избери тежест'} × {target.recReps}{' '}
-                                повт.
-                              </strong>{' '}
-                              <span className="text-slate-400">({ex.unitNote})</span>
-                            </span>
-                          </span>
-                          {target.hasHistory && (
-                            <span className="text-slate-400">
-                              Предишна: <strong className="text-slate-300">{target.lastWeight} кг</strong> (
-                              {target.lastReps})
-                            </span>
-                          )}
-                        </div>
-                        <p className="text-slate-400">{target.reason}</p>
-                        <p className="text-slate-500 italic">Форм-чек: {ex.notes}</p>
-                      </div>
-                    )}
-
-                    {/* Sets Input Table */}
-                    <div className="mt-4 space-y-2">
-                      <div className="grid grid-cols-12 gap-2 text-[11px] font-semibold uppercase tracking-wider text-slate-400 px-1">
-                        <div className="col-span-2">Серия</div>
-                        <div className="col-span-4">Тежест (кг)</div>
-                        <div className="col-span-3">Повт.</div>
-                        <div className="col-span-2">RIR</div>
-                        <div className="col-span-1"></div>
-                      </div>
-
-                      {draftSets.map((setItem, sIdx) => (
-                        <div key={sIdx} className="grid grid-cols-12 gap-2 items-center">
-                          <div className="col-span-2 text-xs font-bold text-slate-300 pl-2">
-                            #{sIdx + 1}
-                          </div>
-                          <div className="col-span-4">
-                            <input
-                              type="number"
-                              step="0.5"
-                              placeholder="кг"
-                              value={setItem.w}
-                              onChange={e => updateDraftSet(activeExId, sIdx, 'w', e.target.value)}
-                              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white font-semibold focus:outline-none focus:border-indigo-500"
-                            />
-                          </div>
-                          <div className="col-span-3">
-                            <input
-                              type="number"
-                              placeholder="повт."
-                              value={setItem.r}
-                              onChange={e => updateDraftSet(activeExId, sIdx, 'r', e.target.value)}
-                              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-2.5 py-2 text-sm text-white font-semibold focus:outline-none focus:border-indigo-500"
-                            />
-                          </div>
-                          <div className="col-span-2">
-                            <select
-                              value={setItem.rir}
-                              onChange={e => updateDraftSet(activeExId, sIdx, 'rir', e.target.value)}
-                              className="w-full bg-slate-950 border border-slate-700 rounded-lg px-1.5 py-2 text-xs text-slate-200 focus:outline-none focus:border-indigo-500"
-                            >
-                              <option value="0">0</option>
-                              <option value="0.5">0.5</option>
-                              <option value="1">1</option>
-                              <option value="1.5">1.5</option>
-                              <option value="2">2</option>
-                              <option value="3">3</option>
-                            </select>
-                          </div>
-                          <div className="col-span-1 flex justify-end">
-                            <button
-                              onClick={() => removeDraftSet(activeExId, sIdx)}
-                              className="text-slate-500 hover:text-rose-400 text-xs px-1.5 py-1"
-                              title="Премахни серия"
-                            >
-                              <Trash2 className="w-3.5 h-3.5" />
-                            </button>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-
-                    <div className="mt-4 pt-3 border-t border-slate-800/70 flex flex-wrap items-center justify-between gap-3">
-                      <button
-                        onClick={() => addDraftSet(activeExId)}
-                        className="flex items-center gap-1 text-xs font-medium text-slate-300 hover:text-white bg-slate-800/80 hover:bg-slate-800 px-3 py-1.5 rounded-lg border border-slate-700 transition"
-                      >
-                        <Plus className="w-3.5 h-3.5 text-indigo-400" />
-                        <span>Добави серия</span>
-                      </button>
-
-                      <button
-                        onClick={() => handleSaveExercise(activeExId)}
-                        className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold shadow-lg shadow-indigo-950/50 transition"
-                      >
-                        <CheckCircle2 className="w-4 h-4" />
-                        <span>Запиши & Изчисли прогрес</span>
-                      </button>
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-
-        {/* =================================================================== */}
-        {/* TAB 2: AI PERFORMANCE & 9 LONG-TERM MILESTONES                      */}
-        {/* =================================================================== */}
-        {activeTab === 'coach' && (
-          <div className="space-y-6">
-            {/* Hero Performance & Momentum Card */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-gradient-to-br from-slate-900 via-slate-900 to-indigo-950/50 border border-indigo-500/30 shadow-xl">
-              <div className="flex flex-wrap items-center justify-between gap-4">
-                <div>
-                  <span className="text-xs font-semibold uppercase tracking-wider text-indigo-400 flex items-center gap-1.5">
-                    <Sparkles className="w-3.5 h-3.5" /> AI Performance & Mindset Analysis
-                  </span>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-white mt-1">{analysis.rankTitle}</h2>
-                  <p className="text-xs sm:text-sm text-slate-300 mt-1 max-w-2xl">{analysis.rankSub}</p>
-                </div>
-                <div className="flex items-center gap-3 bg-slate-950/80 border border-slate-800 px-4 py-3 rounded-2xl">
-                  <div className="text-right">
-                    <div className="text-[11px] text-slate-400">Momentum Score</div>
-                    <div className="text-2xl font-black text-indigo-400">
-                      {analysis.momentumScore} <span className="text-xs font-normal text-slate-500">/ 100</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Lean Bulk Visual Progress Bar (70 -> 78 kg) */}
-              <div className="mt-5 p-4 rounded-xl bg-slate-950/70 border border-slate-800">
-                <div className="flex justify-between text-xs mb-1.5">
-                  <span className="text-slate-300 font-semibold">Път към целта: 70.0 кг ➔ 78.0 кг</span>
-                  <span className="text-emerald-400 font-bold">
-                    {analysis.currentW} кг ({analysis.goalPct}% завършени)
-                  </span>
-                </div>
-                <div className="w-full h-3 bg-slate-800 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-gradient-to-r from-indigo-500 to-emerald-400 rounded-full transition-all"
-                    style={{ width: `${analysis.goalPct}%` }}
-                  />
-                </div>
-                <div className="flex justify-between text-[11px] text-slate-400 mt-1.5">
-                  <span>Старт: 70.0 кг</span>
-                  <span>Качени досега: +{analysis.gainedKg} кг</span>
-                  <span>Цел: 76–80 кг</span>
-                </div>
-              </div>
-
-              {/* Key Numbers Grid */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4">
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Тренировъчни дни</div>
-                  <div className="text-lg font-bold text-white mt-0.5">{analysis.totalWorkouts} сесии</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Упражнения с прогрес</div>
-                  <div className="text-lg font-bold text-emerald-400 mt-0.5">
-                    {analysis.prCount} / {analysis.exerciseTrends.length || 0}
-                  </div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Общ вдигнат тонаж</div>
-                  <div className="text-lg font-bold text-indigo-300 mt-0.5">
-                    {(analysis.totalTonnage / 1000).toFixed(1)} тона
-                  </div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Работни серии</div>
-                  <div className="text-lg font-bold text-amber-300 mt-0.5">{analysis.totalWorkingSets} серии</div>
-                </div>
-              </div>
-            </div>
-
-            {/* Smart Diagnostic Insights */}
-            <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-              <h3 className="text-base font-bold text-white mb-3 flex items-center gap-2">
-                <Activity className="w-4 h-4 text-indigo-400" />
-                <span>Диагностика на представянето ти</span>
-              </h3>
-              <div className="space-y-3">
-                {analysis.insights.map((ins, i) => (
-                  <div
-                    key={i}
-                    className={`p-3.5 rounded-xl border ${
-                      ins.type === 'win'
-                        ? 'bg-emerald-950/25 border-emerald-500/30'
-                        : ins.type === 'focus'
-                        ? 'bg-amber-950/25 border-amber-500/30'
-                        : 'bg-slate-950/70 border-slate-800'
-                    }`}
-                  >
-                    <div
-                      className={`text-sm font-bold ${
-                        ins.type === 'win'
-                          ? 'text-emerald-300'
-                          : ins.type === 'focus'
-                          ? 'text-amber-300'
-                          : 'text-indigo-300'
-                      }`}
-                    >
-                      {ins.title}
-                    </div>
-                    <p className="text-xs text-slate-300 mt-1">{ins.text}</p>
-                  </div>
-                ))}
-              </div>
-
-              {/* Ranking of Exercises by Progress % */}
-              {analysis.exerciseTrends.length > 0 && (
-                <div className="mt-5">
-                  <h4 className="text-xs font-semibold uppercase tracking-wider text-slate-400 mb-2.5">
-                    Класация по силов прогрес (e1RM %)
-                  </h4>
-                  <div className="space-y-2">
-                    {analysis.exerciseTrends.map(t => (
-                      <div
-                        key={t.exId}
-                        className="p-2.5 rounded-xl bg-slate-950/70 border border-slate-800 flex items-center justify-between text-xs"
-                      >
-                        <div>
-                          <span className="font-bold text-white">{t.name}</span>
-                          <span className="text-slate-400 ml-2">
-                            ({t.firstE1RM} кг ➔ {t.lastE1RM} кг)
-                          </span>
-                        </div>
-                        <span
-                          className={`px-2.5 py-1 rounded-md font-bold inline-flex items-center gap-1 ${
-                            t.pct > 0 ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
-                          }`}
-                        >
-                          {t.pct > 0 ? (
-                            <>
-                              <ArrowUpRight className="w-3 h-3" /> +{t.pct}%
-                            </>
-                          ) : (
-                            <>
-                              <Minus className="w-3 h-3" /> {t.pct}%
-                            </>
-                          )}
-                        </span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-            </div>
-
-            {/* 9 Long-Term Achievements & Milestones */}
-            <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-              <h3 className="text-base font-bold text-white mb-1 flex items-center gap-2">
-                <Trophy className="w-4 h-4 text-amber-400" />
-                <span>Дългосрочни постижения (до финалната цел 78.0 кг)</span>
-              </h3>
-              <p className="text-xs text-slate-400 mb-4">
-                9 последователни нива за сила, обем и качване на чиста мускулна маса (+8.0 кг).
-              </p>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                {analysis.badges.map((b, idx) => (
-                  <div
-                    key={idx}
-                    className={`p-3.5 rounded-xl border transition flex flex-col justify-between ${
-                      b.unlocked
-                        ? 'bg-indigo-950/35 border-indigo-500/50'
-                        : 'bg-slate-950/70 border-slate-800'
-                    }`}
-                  >
-                    <div>
-                      <div className="flex items-center justify-between">
-                        <span className="text-2xl">{b.icon}</span>
-                        <span
-                          className={`text-[10px] font-bold uppercase px-2 py-0.5 rounded ${
-                            b.unlocked ? 'bg-emerald-500/20 text-emerald-300' : 'bg-slate-800 text-slate-400'
-                          }`}
-                        >
-                          {b.unlocked ? 'Отключено' : `${b.pct}%`}
-                        </span>
-                      </div>
-                      <div className="text-sm font-bold text-white mt-2">{b.title}</div>
-                      <div className="text-[11px] text-slate-400 mt-0.5">{b.desc}</div>
-                    </div>
-
-                    <div className="mt-3 pt-2 border-t border-slate-800/80">
-                      <div className="flex justify-between text-[11px] text-slate-300 font-semibold mb-1">
-                        <span>Прогрес</span>
-                        <span className={b.unlocked ? 'text-emerald-400' : 'text-indigo-300'}>{b.progressText}</span>
-                      </div>
-                      <div className="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden">
-                        <div
-                          className={`h-full rounded-full transition-all ${b.unlocked ? 'bg-emerald-400' : 'bg-indigo-500'}`}
-                          style={{ width: `${b.pct}%` }}
-                        />
-                      </div>
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* =================================================================== */}
-        {/* TAB 3: ГРАФИКИ & ПРОГРЕС (%)                                        */}
-        {/* =================================================================== */}
-        {activeTab === 'analytics' && (
-          <div className="space-y-6">
-            <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                <div>
-                  <h2 className="text-base font-bold text-white flex items-center gap-2">
-                    <BarChart3 className="w-4 h-4 text-indigo-400" />
-                    <span>Прогрес по упражнение (RIR-Adjusted e1RM)</span>
-                  </h2>
-                  <p className="text-xs text-slate-400">
-                    Изчислява реалния силов потенциал, отчитайки тежестта, повторенията и оставените RIR.
-                  </p>
-                </div>
-                <select
-                  value={chartExerciseId}
-                  onChange={e => setChartExerciseId(e.target.value)}
-                  className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white font-semibold"
-                >
-                  {Object.values(EXERCISES_DB).map(ex => (
-                    <option key={ex.id} value={ex.id}>
-                      {ex.name}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {exerciseChartData.length > 0 &&
-                (() => {
-                  const first = exerciseChartData[0];
-                  const latest = exerciseChartData[exerciseChartData.length - 1];
-                  const totalPct =
-                    first.avgE1RM > 0
-                      ? (((latest.avgE1RM - first.avgE1RM) / first.avgE1RM) * 100).toFixed(1)
-                      : '0.0';
-                  return (
-                    <div className="grid grid-cols-3 gap-3 mb-5">
-                      <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                        <div className="text-[11px] text-slate-400">Начален e1RM</div>
-                        <div className="text-lg font-bold text-slate-200 mt-0.5">{first.avgE1RM} кг</div>
-                      </div>
-                      <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                        <div className="text-[11px] text-slate-400">Текущ e1RM</div>
-                        <div className="text-lg font-bold text-indigo-400 mt-0.5">{latest.avgE1RM} кг</div>
-                      </div>
-                      <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                        <div className="text-[11px] text-slate-400">Общ прогрес (%)</div>
-                        <div
-                          className={`text-lg font-bold mt-0.5 ${
-                            parseFloat(totalPct) >= 0 ? 'text-emerald-400' : 'text-rose-400'
-                          }`}
-                        >
-                          {parseFloat(totalPct) >= 0 ? `+${totalPct}%` : `${totalPct}%`}
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })()}
-
-              <ProgressChart dataPoints={exerciseChartData} valueKey="avgE1RM" unit=" кг" color="#6366f1" />
-
-              {exerciseChartData.length > 0 && (
-                <div className="mt-5 overflow-x-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr className="border-b border-slate-800 text-slate-400">
-                        <th className="py-2 pr-3">Дата</th>
-                        <th className="py-2 pr-3">Серии</th>
-                        <th className="py-2 pr-3">Тонаж</th>
-                        <th className="py-2 pr-3">e1RM</th>
-                        <th className="py-2">Промяна</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-800/60">
-                      {exerciseChartData.map((row, i) => (
-                        <tr key={i}>
-                          <td className="py-2 pr-3 text-slate-300">{row.date}</td>
-                          <td className="py-2 pr-3 text-slate-200 font-medium">{row.setsSummary}</td>
-                          <td className="py-2 pr-3 text-slate-400">{row.tonnage} кг</td>
-                          <td className="py-2 pr-3 font-semibold text-white">{row.avgE1RM} кг</td>
-                          <td
-                            className={`py-2 font-semibold ${
-                              row.pctChange > 0
-                                ? 'text-emerald-400'
-                                : row.pctChange < 0
-                                ? 'text-rose-400'
-                                : 'text-slate-500'
-                            }`}
-                          >
-                            {i === 0 ? 'База' : `${row.pctChange > 0 ? '+' : ''}${row.pctChange}%`}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {/* =================================================================== */}
-        {/* TAB 4: LEAN BULK TRACKER (70 -> 78 KG)                              */}
-        {/* =================================================================== */}
-        {activeTab === 'bulk' && (
-          <div className="space-y-6">
-            <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-              <div className="flex flex-wrap items-start justify-between gap-3 mb-4">
-                <div>
-                  <h2 className="text-base font-bold text-white">Lean Bulk Монитор (70.0 кг ➔ 76–80 кг)</h2>
-                  <p className="text-xs text-slate-400">
-                    Оптимален темп за чиста хипертрофия:{' '}
-                    <strong className="text-slate-200">+0.25 до +0.35 кг / седмица</strong>
-                  </p>
-                </div>
-                <span className={`px-3 py-1 rounded-lg border text-xs font-semibold ${weightAnalytics.badge}`}>
-                  {weightAnalytics.status}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-5">
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Текущо тегло</div>
-                  <div className="text-lg font-bold text-white mt-0.5">{weightAnalytics.current} кг</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Седмичен темп</div>
-                  <div className="text-lg font-bold text-emerald-400 mt-0.5">
-                    {weightAnalytics.weeklyRate >= 0
-                      ? `+${weightAnalytics.weeklyRate}`
-                      : weightAnalytics.weeklyRate}{' '}
-                    кг/седм.
-                  </div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">До цел 78.0 кг</div>
-                  <div className="text-lg font-bold text-indigo-400 mt-0.5">{weightAnalytics.remaining} кг</div>
-                </div>
-                <div className="p-3 rounded-xl bg-slate-950/70 border border-slate-800">
-                  <div className="text-[11px] text-slate-400">Прогнозен срок</div>
-                  <div className="text-lg font-bold text-slate-200 mt-0.5">
-                    {weightAnalytics.estWeeks ? `~${weightAnalytics.estWeeks} седм.` : '—'}
-                  </div>
-                </div>
-              </div>
-
-              <div className="p-3.5 rounded-xl bg-slate-950/70 border border-slate-800 text-xs text-slate-300 mb-5 flex items-center gap-2">
-                <Flame className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>
-                  <strong>Препоръка:</strong> {weightAnalytics.advice}
-                </span>
-              </div>
-
-              <form onSubmit={handleAddWeight} className="flex flex-wrap items-end gap-3 mb-6">
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Дата на измерване</label>
-                  <input
-                    type="date"
-                    value={newWeightDate}
-                    onChange={e => setNewWeightDate(e.target.value)}
-                    className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"
-                  />
-                </div>
-                <div>
-                  <label className="block text-xs text-slate-400 mb-1">Сутрешно тегло (кг)</label>
-                  <input
-                    type="number"
-                    step="0.1"
-                    placeholder="напр. 71.2"
-                    value={newWeightVal}
-                    onChange={e => setNewWeightVal(e.target.value)}
-                    className="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white w-36"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-semibold transition"
-                >
-                  <Plus className="w-4 h-4" />
-                  <span>Запиши тегло</span>
-                </button>
-              </form>
-
-              <ProgressChart dataPoints={weightAnalytics.sorted} valueKey="weight" unit=" кг" color="#10b981" />
-            </div>
-          </div>
-        )}
-
-        {/* =================================================================== */}
-        {/* TAB 5: HISTORY LOG                                                  */}
-        {/* =================================================================== */}
-        {activeTab === 'history' && (
-          <div className="p-5 rounded-2xl bg-slate-900/80 border border-slate-800">
-            <h2 className="text-base font-bold text-white mb-4 flex items-center gap-2">
-              <Award className="w-4 h-4 text-indigo-400" />
-              <span>Пълна история на тренировките ({logs.length} записа)</span>
-            </h2>
-            {logs.length === 0 ? (
-              <p className="text-sm text-slate-400">Все още нямаш записани тренировки.</p>
-            ) : (
-              <div className="space-y-2.5">
-                {[...logs]
-                  .sort((a, b) => new Date(b.date) - new Date(a.date))
-                  .map(item => {
-                    const ex = EXERCISES_DB[item.exerciseId];
-                    const m = calcSessionMetrics(item.sets);
-                    return (
-                      <div
-                        key={item.id}
-                        className="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 flex flex-wrap items-center justify-between gap-3"
-                      >
-                        <div>
-                          <div className="flex items-center gap-2 text-xs text-slate-400">
-                            <span className="font-semibold text-indigo-400 uppercase">{item.split}</span>
-                            <span>•</span>
-                            <span>{item.date}</span>
-                          </div>
-                          <div className="text-sm font-bold text-white mt-0.5">
-                            {ex ? ex.name : item.exerciseId}
-                          </div>
-                          <div className="text-xs text-slate-300 mt-1">
-                            Серии: {item.sets.map(s => `${s.w}кг × ${s.r} (RIR ${s.rir})`).join(' | ')}
-                          </div>
-                        </div>
-                        <div className="flex items-center gap-4">
-                          <div className="text-right">
-                            <div className="text-xs text-slate-400">e1RM</div>
-                            <div className="text-sm font-bold text-emerald-400">{m.avgE1RM} кг</div>
-                          </div>
-                          <button
-                            onClick={() => handleDeleteLog(item.id)}
-                            className="px-2.5 py-1.5 rounded-lg bg-rose-950/50 hover:bg-rose-900/60 border border-rose-800/40 text-xs text-rose-300 transition"
-                          >
-                            Изтрий
-                          </button>
-                        </div>
-                      </div>
-                    );
-                  })}
-              </div>
-            )}
-          </div>
-        )}
-      </main>
-    </div>
-  );
-}
+    render();
+  </script>
+</body>
+</html>
