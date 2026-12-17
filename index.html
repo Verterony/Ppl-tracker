@@ -1,0 +1,1104 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HypertrophyOS — PPL</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 64px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 14px; }
+    header {
+      background: #0b1120;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; font-size: 17px; font-weight: 800; color: #fff; }
+    .dot { width: 10px; height: 10px; border-radius: 50%; background: #6366f1; display: inline-block; }
+    .sub-brand { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+    .toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: #4f46e5; border-color: #6366f1; color: #fff; padding: 9px 14px; font-size: 13px; border-radius: 10px; }
+    .btn-emerald { background: #059669; border-color: #10b981; color: #fff; padding: 9px 14px; font-size: 13px; border-radius: 10px; }
+    .btn-danger { background: #3f141e; border-color: #881337; color: #fda4af; }
+    .btn-timer-active { background: #4f46e5; border-color: #818cf8; color: #fff; }
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #94a3b8;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: #a5b4fc;
+      border-bottom-color: #6366f1;
+      background: rgba(99, 102, 241, 0.08);
+    }
+    .banner {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .timer-bar {
+      background: #0f172a;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 10px 14px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .timer-display {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 20px;
+      font-weight: 800;
+      color: #a5b4fc;
+      min-width: 64px;
+    }
+    .timer-display.done { color: #34d399; }
+    .momentum-banner {
+      background: linear-gradient(135deg, #171e38 0%, #0f172a 60%, #0d2622 100%);
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    .score-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(99, 102, 241, 0.2);
+      border: 1px solid rgba(99, 102, 241, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      color: #a5b4fc;
+      font-size: 15px;
+      flex-shrink: 0;
+    }
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0 18px 0;
+    }
+    .split-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      color: #f1f5f9;
+    }
+    .split-card.active {
+      background: #1e293b;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px #6366f1;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .ex-meta { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+    .ex-title { font-size: 16px; font-weight: 700; color: #fff; }
+    select, input {
+      background: #090d16;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    select.ex-select { width: 100%; max-width: 440px; font-size: 14px; font-weight: 700; }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .badge-indigo { background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.4); color: #a5b4fc; }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .badge-red { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+    .guidance {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 12px;
+      font-size: 12px;
+    }
+    .guidance p { color: #94a3b8; margin-top: 4px; }
+    .guidance .note { color: #64748b; font-style: italic; }
+    .set-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 1fr 68px 32px;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .set-header {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-top: 14px;
+    }
+    .set-row input, .set-row select { width: 100%; padding: 7px 6px; font-size: 14px; }
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .kpi-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .kpi-box {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 11px; color: #94a3b8; }
+    .kpi-val { font-size: 18px; font-weight: 800; color: #fff; margin-top: 3px; }
+    .progress-bar-bg {
+      width: 100%;
+      height: 10px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 6px 0;
+    }
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #10b981);
+      border-radius: 999px;
+    }
+    .badges-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .ach-card {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 13px;
+    }
+    .ach-card.unlocked {
+      background: rgba(99, 102, 241, 0.12);
+      border-color: rgba(99, 102, 241, 0.5);
+    }
+    .ach-card.locked { opacity: 0.72; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 14px; }
+    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #1e293b; }
+    th { color: #94a3b8; font-weight: 600; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: 18px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: #064e3b;
+      border: 1px solid #10b981;
+      color: #ecfdf5;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 99;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    .toast.error { background: #4c0519; border-color: #f43f5e; color: #ffe4e6; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    const EXERCISES_DB = {
+      incline_db_press: { id: "incline_db_press", name: "Incline Dumbbell Bench Press (30°)", category: "Push • Upper Chest", sets: 3, repRange: [8, 10], targetRir: "1–2", step: 2.0, unitNote: "кг (на дъмбел)", notes: "Дълбоко разтягане долу, контролирано пускане (2-3 сек)." },
+      flat_bb_bench: { id: "flat_bb_bench", name: "Flat Barbell Bench Press", category: "Push • Chest Compound", sets: 3, repRange: [6, 10], targetRir: "1–2", step: 2.5, unitNote: "кг (с лоста)", notes: "Стабилна арка и събрани лопатки; спускане до гърдите." },
+      machine_chest_press: { id: "machine_chest_press", name: "Seated Machine Chest Press", category: "Push • Chest", sets: 3, repRange: [8, 12], targetRir: "1–2", step: 2.5, unitNote: "кг", notes: "Висока стабилност; пълна контракция без отлепяне на раменете." },
+      seated_db_ohp: { id: "seated_db_ohp", name: "Seated Dumbbell Shoulder Press", category: "Push • Delts", sets: 3, repRange: [8, 10], targetRir: "1–2", step: 2.0, unitNote: "кг (на дъмбел)", notes: "Облегалка ~75-80°. Бавно пускане и експлозивно избутване." },
+      smith_ohp: { id: "smith_ohp", name: "Smith Machine Shoulder Press", category: "Push • Delts", sets: 3, repRange: [8, 12], targetRir: "1–2", step: 2.5, unitNote: "кг", notes: "Спускане до нивото на брадичката." },
+      pec_deck_fly: { id: "pec_deck_fly", name: "Pec Deck Machine Fly", category: "Push • Chest Isolation", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Максимално разтягане без излишна умора в трицепса." },
+      cable_chest_fly: { id: "cable_chest_fly", name: "Cable Chest Flyes", category: "Push • Chest Isolation", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 1.25, unitNote: "кг (на страна)", notes: "Постоянно напрежение по цялата амплитуда." },
+      db_lateral_raise: { id: "db_lateral_raise", name: "Dumbbell Lateral Raise", category: "Push • Lateral Delts", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 1.0, unitNote: "кг (на дъмбел)", notes: "Перфектна форма и темпо, без люлеене." },
+      cable_lateral_raise: { id: "cable_lateral_raise", name: "Cable Lateral Raise", category: "Push • Lateral Delts", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 1.25, unitNote: "кг", notes: "Максимално съпротивление в разтегната позиция." },
+      overhead_cable_ext_bar: { id: "overhead_cable_ext_bar", name: "Overhead Cable Extension (Straight Bar)", category: "Push • Triceps Long Head", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Прав лост за стабилност; дълбоко разтягане зад врата." },
+      ez_skullcrusher: { id: "ez_skullcrusher", name: "EZ-Bar Skullcrushers", category: "Push • Triceps Long Head", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Спускане зад главата." },
+      cable_pushdown_bar: { id: "cable_pushdown_bar", name: "Cable Pushdown (Short Straight Bar)", category: "Push • Triceps", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Лактите фиксирани до тялото, пълно заключване долу." },
+      cable_pushdown_rope: { id: "cable_pushdown_rope", name: "Cable Rope Pushdown", category: "Push • Triceps", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Разтваряне на въжето в крайната фаза." },
+
+      lat_pulldown: { id: "lat_pulldown", name: "Lat Pulldown", category: "Pull • Lats (Vertical)", sets: 3, repRange: [8, 10], targetRir: "1", step: 2.5, unitNote: "кг", notes: "Пълно разтягане на гърба горе, издърпване към горни гърди." },
+      weighted_pullups: { id: "weighted_pullups", name: "Weighted / Bodyweight Pull-Ups", category: "Pull • Lats", sets: 3, repRange: [6, 10], targetRir: "1", step: 2.5, unitNote: "кг (добавени)", notes: "Пълен обхват от вис." },
+      unilateral_machine_row: { id: "unilateral_machine_row", name: "Unilateral Machine Row (Single-Arm)", category: "Pull • Mid-Back", sets: 3, repRange: [8, 10], targetRir: "1", step: 2.5, unitNote: "кг (на ръка)", notes: "Едностранно дърпане с опора на гърдите без умора в кръста." },
+      single_arm_db_row: { id: "single_arm_db_row", name: "Single-Arm Dumbbell Bench Row", category: "Pull • Mid-Back", sets: 3, repRange: [8, 12], targetRir: "1", step: 2.0, unitNote: "кг (дъмбел)", notes: "Опора на пейка успоредно на земята." },
+      cable_face_pulls: { id: "cable_face_pulls", name: "Cable Face Pulls (Rope)", category: "Pull • Rear Delts", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Издърпване към челото с външна ротация." },
+      reverse_pec_deck: { id: "reverse_pec_deck", name: "Reverse Pec Deck Machine", category: "Pull • Rear Delts", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Изолиране на задното рамо." },
+      db_hammer_curl: { id: "db_hammer_curl", name: "Dumbbell Hammer Curl", category: "Pull • Brachialis", sets: 3, repRange: [10, 12], targetRir: "0–1", step: 1.0, unitNote: "кг (на дъмбел)", notes: "Неутрален хват без люлеене." },
+      cable_rope_hammer: { id: "cable_rope_hammer", name: "Cable Rope Hammer Curl", category: "Pull • Brachialis", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Постоянно напрежение от скрипеца." },
+      seated_concentration_curl: { id: "seated_concentration_curl", name: "Seated Concentration Curl (Dumbbell)", category: "Pull • Biceps Isolation", sets: 3, repRange: [10, 12], targetRir: "0–1", step: 1.0, unitNote: "кг (дъмбел)", notes: "Лакътят опрян във вътрешната част на бедрото; строга форма." },
+      preacher_curl_db: { id: "preacher_curl_db", name: "Single-Arm Dumbbell Preacher Curl", category: "Pull • Biceps", sets: 3, repRange: [10, 12], targetRir: "0–1", step: 1.0, unitNote: "кг (дъмбел)", notes: "Максимално напрежение в долна/средна фаза." },
+
+      barbell_back_squat: { id: "barbell_back_squat", name: "Barbell Back Squat (5x5)", category: "Legs • Quads Priority", sets: 5, repRange: [5, 5], targetRir: "1–2", step: 2.5, unitNote: "кг (с лоста)", notes: "Приоритетно упражнение. Пълна дълбочина, 2.5–3 мин. почивка." },
+      leg_press: { id: "leg_press", name: "45° Leg Press", category: "Legs • Quads & Overall", sets: 3, repRange: [10, 10], targetRir: "1–2", step: 5.0, unitNote: "кг (дискове)", notes: "Пълен обхват без отлепяне на таза." },
+      leg_extension: { id: "leg_extension", name: "Seated Leg Extension Machine", category: "Legs • Rectus Femoris", sets: 3, repRange: [12, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Пауза 1 сек. в горна точка." },
+      seated_lying_leg_curl: { id: "seated_lying_leg_curl", name: "Seated / Lying Leg Curl Machine", category: "Legs • Hamstrings", sets: 3, repRange: [10, 15], targetRir: "0–1", step: 2.5, unitNote: "кг", notes: "Контролирано спускане без повдигане на таза." },
+      rdl_barbell: { id: "rdl_barbell", name: "Romanian Deadlift (RDL)", category: "Legs • Hamstrings", sets: 3, repRange: [8, 10], targetRir: "1–2", step: 2.5, unitNote: "кг", notes: "Спиране при края на тазовата флексия." }
+    };
+
+    const WORKOUT_SPLITS = {
+      push: {
+        id: "push",
+        label: "PUSH (Бутащи)",
+        subtitle: "Гърди • Рамо • Трицепс",
+        slots: [
+          { slotId: "push_1", defaultEx: "incline_db_press", options: ["incline_db_press", "flat_bb_bench", "machine_chest_press"] },
+          { slotId: "push_2", defaultEx: "seated_db_ohp", options: ["seated_db_ohp", "smith_ohp"] },
+          { slotId: "push_3", defaultEx: "pec_deck_fly", options: ["pec_deck_fly", "cable_chest_fly", "machine_chest_press"] },
+          { slotId: "push_4", defaultEx: "db_lateral_raise", options: ["db_lateral_raise", "cable_lateral_raise"] },
+          { slotId: "push_5", defaultEx: "overhead_cable_ext_bar", options: ["overhead_cable_ext_bar", "ez_skullcrusher"] },
+          { slotId: "push_6", defaultEx: "cable_pushdown_bar", options: ["cable_pushdown_bar", "cable_pushdown_rope"] }
+        ]
+      },
+      pull: {
+        id: "pull",
+        label: "PULL (Дърпащи)",
+        subtitle: "Гръб • Задно рамо • Бицепс",
+        slots: [
+          { slotId: "pull_1", defaultEx: "lat_pulldown", options: ["lat_pulldown", "weighted_pullups"] },
+          { slotId: "pull_2", defaultEx: "unilateral_machine_row", options: ["unilateral_machine_row", "single_arm_db_row"] },
+          { slotId: "pull_3", defaultEx: "cable_face_pulls", options: ["cable_face_pulls", "reverse_pec_deck"] },
+          { slotId: "pull_4", defaultEx: "db_hammer_curl", options: ["db_hammer_curl", "cable_rope_hammer"] },
+          { slotId: "pull_5", defaultEx: "seated_concentration_curl", options: ["seated_concentration_curl", "preacher_curl_db"] }
+        ]
+      },
+      legs: {
+        id: "legs",
+        label: "LEGS (Крака)",
+        subtitle: "Клек 5x5 • Преса • Бедра",
+        slots: [
+          { slotId: "legs_1", defaultEx: "barbell_back_squat", options: ["barbell_back_squat", "leg_press"] },
+          { slotId: "legs_2", defaultEx: "leg_press", options: ["leg_press", "barbell_back_squat"] },
+          { slotId: "legs_3", defaultEx: "leg_extension", options: ["leg_extension"] },
+          { slotId: "legs_4", defaultEx: "seated_lying_leg_curl", options: ["seated_lying_leg_curl", "rdl_barbell"] }
+        ]
+      }
+    };
+
+    const MemoryStore = {};
+    function safeGet(key, fallback) {
+      try {
+        const val = window.localStorage ? localStorage.getItem(key) : MemoryStore[key];
+        return val ? JSON.parse(val) : fallback;
+      } catch (e) {
+        return MemoryStore[key] ? JSON.parse(MemoryStore[key]) : fallback;
+      }
+    }
+    function safeSet(key, obj) {
+      const str = JSON.stringify(obj);
+      MemoryStore[key] = str;
+      try {
+        if (window.localStorage) localStorage.setItem(key, str);
+      } catch (e) {}
+    }
+
+    const STORAGE_LOGS = "hypertrophy_os_live_logs_v1";
+    const STORAGE_WEIGHTS = "hypertrophy_os_live_weights_v1";
+
+    let state = {
+      logs: safeGet(STORAGE_LOGS, []),
+      weights: safeGet(STORAGE_WEIGHTS, []),
+      activeTab: "workout",
+      activeSplit: "push",
+      sessionDate: new Date().toISOString().split("T")[0],
+      selectedExBySlot: {},
+      draftSetsByEx: {},
+      chartExerciseId: "barbell_back_squat",
+      newWeightDate: new Date().toISOString().split("T")[0],
+      toast: null,
+      timerPreset: 120,
+      timerSeconds: 120,
+      timerRunning: false
+    };
+
+    let timerInterval = null;
+
+    function formatSeconds(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return m + ":" + (s < 10 ? "0" + s : s);
+    }
+
+    function updateTimerDOM() {
+      const disp = document.getElementById("timerDisp");
+      if (disp) {
+        disp.textContent = formatSeconds(state.timerSeconds);
+        if (state.timerSeconds === 0) disp.classList.add("done");
+        else disp.classList.remove("done");
+      }
+      const toggleBtn = document.getElementById("timerToggleBtn");
+      if (toggleBtn) {
+        toggleBtn.textContent = state.timerRunning ? "⏸ Пауза" : "▶ Старт";
+      }
+    }
+
+    window.setTimerPreset = function(sec) {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      state.timerPreset = sec;
+      state.timerSeconds = sec;
+      state.timerRunning = true;
+      render();
+      timerInterval = setInterval(function() {
+        if (state.timerSeconds > 0) {
+          state.timerSeconds--;
+          updateTimerDOM();
+          if (state.timerSeconds === 0) {
+            state.timerRunning = false;
+            clearInterval(timerInterval);
+            timerInterval = null;
+            showToast("⏱ Почивката изтече! Готов си за следващата серия.");
+          }
+        }
+      }, 1000);
+    };
+
+    window.toggleTimer = function() {
+      if (state.timerRunning) {
+        state.timerRunning = false;
+        if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+        updateTimerDOM();
+      } else {
+        if (state.timerSeconds === 0) state.timerSeconds = state.timerPreset;
+        state.timerRunning = true;
+        updateTimerDOM();
+        timerInterval = setInterval(function() {
+          if (state.timerSeconds > 0) {
+            state.timerSeconds--;
+            updateTimerDOM();
+            if (state.timerSeconds === 0) {
+              state.timerRunning = false;
+              clearInterval(timerInterval);
+              timerInterval = null;
+              showToast("⏱ Почивката изтече! Готов си за следващата серия.");
+            }
+          }
+        }, 1000);
+      }
+    };
+
+    window.resetTimer = function() {
+      if (timerInterval) { clearInterval(timerInterval); timerInterval = null; }
+      state.timerRunning = false;
+      state.timerSeconds = state.timerPreset;
+      updateTimerDOM();
+    };
+
+    function showToast(msg, type) {
+      state.toast = { msg: msg, type: type || "success" };
+      render();
+      setTimeout(function() { state.toast = null; render(); }, 3500);
+    }
+
+    function calcSetE1RM(weight, reps, rir) {
+      const w = parseFloat(weight) || 0;
+      const r = parseFloat(reps) || 0;
+      const res = Math.max(0, Math.min(5, isNaN(parseFloat(rir)) ? 1 : parseFloat(rir)));
+      if (w <= 0 || r <= 0) return 0;
+      return w * (1 + (r + res) / 30);
+    }
+
+    function calcSessionMetrics(sets) {
+      if (!sets || !sets.length) return { avgE1RM: 0, tonnage: 0, totalSets: 0 };
+      let sum = 0, ton = 0, cnt = 0;
+      for (let i = 0; i < sets.length; i++) {
+        const w = parseFloat(sets[i].w) || 0;
+        const r = parseFloat(sets[i].r) || 0;
+        if (w > 0 && r > 0) {
+          sum += calcSetE1RM(w, r, sets[i].rir);
+          ton += w * r;
+          cnt++;
+        }
+      }
+      return { avgE1RM: cnt ? +(sum / cnt).toFixed(2) : 0, tonnage: +ton.toFixed(1), totalSets: cnt };
+    }
+
+    function computeNextTarget(exId) {
+      const ex = EXERCISES_DB[exId];
+      if (!ex) return null;
+      const history = state.logs.filter(l => l.exerciseId === exId).sort((a, b) => new Date(a.date) - new Date(b.date));
+      if (!history.length) {
+        return {
+          hasHistory: false,
+          recWeight: null,
+          recReps: ex.repRange[0] + "–" + ex.repRange[1],
+          action: "Първа сесия",
+          reason: "Намери работна тежест за " + ex.sets + "x" + ex.repRange[0] + "–" + ex.repRange[1] + " при " + ex.targetRir + " RIR.",
+          badgeClass: "badge"
+        };
+      }
+      const last = history[history.length - 1];
+      const minRep = ex.repRange[0], maxRep = ex.repRange[1];
+      const valid = last.sets.filter(s => (parseFloat(s.w) || 0) > 0 && (parseFloat(s.r) || 0) > 0);
+      if (!valid.length) return null;
+      const topW = Math.max.apply(null, valid.map(s => parseFloat(s.w)));
+      const hitTop = valid.length >= ex.sets && valid.every(s => parseFloat(s.r) >= maxRep && parseFloat(s.w) >= topW);
+      const belowMin = valid.some(s => parseFloat(s.r) < minRep);
+      const repsStr = valid.map(s => s.r).join("/");
+
+      if (hitTop) {
+        const nextW = +(topW + ex.step).toFixed(2);
+        return {
+          hasHistory: true, lastWeight: topW, lastReps: repsStr, recWeight: nextW,
+          recReps: minRep === maxRep ? "" + maxRep : minRep + "–" + maxRep,
+          action: "Вдигни тежестта (+" + ex.step + " кг)",
+          reason: "Изпълни " + ex.sets + "x" + maxRep + " на " + topW + " кг. Днес качи на " + nextW + " кг.",
+          badgeClass: "badge badge-green"
+        };
+      } else if (belowMin) {
+        return {
+          hasHistory: true, lastWeight: topW, lastReps: repsStr, recWeight: topW,
+          recReps: minRep + "–" + maxRep,
+          action: "Задръж & Стабилизирай",
+          reason: "Последната сесия (" + repsStr + ") беше под " + minRep + " повт. Запази " + topW + " кг.",
+          badgeClass: "badge badge-amber"
+        };
+      } else {
+        return {
+          hasHistory: true, lastWeight: topW, lastReps: repsStr, recWeight: topW,
+          recReps: minRep === maxRep ? "" + maxRep : minRep + "–" + maxRep,
+          action: "Добави повторения (+1 rep)",
+          reason: "Запази " + topW + " кг и се стреми към +1 повторение в сериите (предишна: " + repsStr + ").",
+          badgeClass: "badge badge-indigo"
+        };
+      }
+    }
+
+    function analyzePerformance() {
+      const dates = Array.from(new Set(state.logs.map(l => l.date))).sort();
+      const totalWorkouts = dates.length;
+      let totalTonnage = 0, totalSets = 0;
+      const byEx = {};
+      state.logs.forEach(l => {
+        const m = calcSessionMetrics(l.sets);
+        totalTonnage += m.tonnage;
+        totalSets += m.totalSets;
+        if (!byEx[l.exerciseId]) byEx[l.exerciseId] = [];
+        byEx[l.exerciseId].push(l);
+      });
+
+      const trends = [];
+      let prCount = 0;
+      Object.keys(byEx).forEach(exId => {
+        const sLogs = byEx[exId].sort((a, b) => new Date(a.date) - new Date(b.date));
+        if (sLogs.length >= 2) {
+          const m1 = calcSessionMetrics(sLogs[0].sets);
+          const m2 = calcSessionMetrics(sLogs[sLogs.length - 1].sets);
+          const pct = m1.avgE1RM > 0 ? +(((m2.avgE1RM - m1.avgE1RM) / m1.avgE1RM) * 100).toFixed(1) : 0;
+          if (pct > 0) prCount++;
+          trends.push({
+            name: EXERCISES_DB[exId] ? EXERCISES_DB[exId].name : exId,
+            first: m1.avgE1RM, last: m2.avgE1RM, pct: pct
+          });
+        }
+      });
+      trends.sort((a, b) => b.pct - a.pct);
+
+      const sortedW = [...state.weights].sort((a, b) => new Date(a.date) - new Date(b.date));
+      const startW = sortedW.length ? sortedW[0].weight : 70.0;
+      const currentW = sortedW.length ? sortedW[sortedW.length - 1].weight : 70.0;
+      const gainedKg = +(currentW - startW).toFixed(1);
+      const goalPct = Math.min(100, Math.max(0, Math.round(((currentW - 70.0) / 8.0) * 100)));
+
+      let score = 35 + Math.min(30, totalWorkouts * 2) + (trends.length ? Math.round((prCount / trends.length) * 25) : 0) + (gainedKg > 0 ? 10 : 0);
+      score = Math.min(100, score);
+
+      let rankTitle = "Възходяща Инерция (Building Momentum)";
+      if (score >= 85) rankTitle = "Елитна Прогресия (Hypertrophy Machine)";
+      else if (score >= 65) rankTitle = "Висок Импулс (Consistent Builder)";
+
+      const maxSquat = state.logs
+        .filter(l => l.exerciseId === "barbell_back_squat")
+        .reduce((mx, l) => Math.max(mx, Math.max.apply(null, l.sets.map(s => parseFloat(s.w) || 0))), 0);
+
+      const maxInclineDB = state.logs
+        .filter(l => l.exerciseId === "incline_db_press")
+        .reduce((mx, l) => Math.max(mx, Math.max.apply(null, l.sets.map(s => parseFloat(s.w) || 0))), 0);
+
+      const tonnageTons = +(totalTonnage / 1000).toFixed(1);
+
+      const rawBadges = [
+        { icon: "🔄", tier: "Bronze", title: "PPL Ритъм (12 сесии)", desc: "Завършени 4 пълни цикъла Push → Pull → Legs", cur: totalWorkouts, target: 12, unit: " сесии" },
+        { icon: "🔥", tier: "Silver", title: "Желязна Постоянност (30 сесии)", desc: "10 пълни PPL цикъла без пропускане (~6 седмици)", cur: totalWorkouts, target: 30, unit: " сесии" },
+        { icon: "🏋️", tier: "Bronze", title: "Клуб 50 Тона", desc: "Натрупан общ работен тонаж от 50,000 кг", cur: tonnageTons, target: 50, unit: " т" },
+        { icon: "⚡", tier: "Elite", title: "Клуб 150 Тона (Elite Volume)", desc: "150,000 кг вдигнато желязо по програмата", cur: tonnageTons, target: 150, unit: " т" },
+        { icon: "🦵", tier: "Silver", title: "Squat Beast: 120 кг (5×5)", desc: "Работни серии на конвенционален клек с 120+ кг", cur: maxSquat, target: 120, unit: " кг" },
+        { icon: "👑", tier: "Elite", title: "Squat Elite: 130+ кг (5×5)", desc: "Дългосрочен силов връх на клека за твоята категория", cur: maxSquat, target: 130, unit: " кг" },
+        { icon: "💪", tier: "Silver", title: "Incline Press: 32+ кг дъмбели", desc: "Работни серии с 32+ кг на ръка на наклонена лежанка", cur: maxInclineDB, target: 32, unit: " кг" },
+        { icon: "⚖️", tier: "Silver", title: "Междинна спирка: 74.0 кг", desc: "Половината път от Lean Bulk целта (+4.0 кг чисто качване)", cur: currentW, target: 74.0, unit: " кг", base: 70.0 },
+        { icon: "🏆", tier: "Mission Complete", title: "Финална цел: 78.0 кг", desc: "Достигане на целевото тегло 78.0 кг при контролиран темп", cur: currentW, target: 78.0, unit: " кг", base: 70.0 }
+      ];
+
+      const badges = rawBadges.map(b => {
+        const unlocked = b.cur >= b.target;
+        let pct = 0;
+        if (b.base !== undefined) {
+          pct = Math.min(100, Math.max(0, Math.round(((b.cur - b.base) / (b.target - b.base)) * 100)));
+        } else {
+          pct = Math.min(100, Math.max(0, Math.round((b.cur / b.target) * 100)));
+        }
+        return { icon: b.icon, tier: b.tier, title: b.title, desc: b.desc, cur: b.cur, target: b.target, unit: b.unit, unlocked: unlocked, pct: pct };
+      });
+
+      const quotes = [
+        "След 6 години стаж всеки +1% в e1RM при чиста техника е реална нова мускулна тъкан.",
+        "Мено Хенсълман: „Постоянството в прогресивното претоварване винаги побеждава перфектната програма на хартия.“",
+        "Днес може да не видиш разлика в огледалото, но +2.5 кг на клека е физическото доказателство, че растеш.",
+        "Почивният ден след Legs (3 ON / 1 OFF) е моментът, в който протеиновият синтез изгражда мускулите ти."
+      ];
+
+      return {
+        totalWorkouts, totalTonnage: Math.round(totalTonnage), totalSets, prCount, trends,
+        startW, currentW, gainedKg, goalPct, score, rankTitle, badges,
+        quote: quotes[totalWorkouts % quotes.length]
+      };
+    }
+
+    function getDraftSets(exId) {
+      if (state.draftSetsByEx[exId]) return state.draftSetsByEx[exId];
+      const ex = EXERCISES_DB[exId];
+      const target = computeNextTarget(exId);
+      const defW = target && target.recWeight ? target.recWeight : "";
+      const defR = ex.repRange[0];
+      const arr = [];
+      for (let i = 0; i < ex.sets; i++) arr.push({ w: defW, r: defR, rir: 1 });
+      state.draftSetsByEx[exId] = arr;
+      return arr;
+    }
+
+    function renderChartSVG(points, key, unit, color) {
+      if (!points || !points.length) {
+        return '<div class="guidance" style="text-align:center;padding:24px;">Няма достатъчно данни за графика.</div>';
+      }
+      const w = 620, h = 200, pL = 44, pR = 20, pT = 22, pB = 30;
+      const cW = w - pL - pR, cH = h - pT - pB;
+      const vals = points.map(p => p[key]);
+      const minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+      const span = maxV - minV || 1;
+      const yMin = minV - span * 0.15, yMax = maxV + span * 0.15, yR = yMax - yMin || 1;
+      const getX = i => points.length === 1 ? pL + cW / 2 : pL + (i / (points.length - 1)) * cW;
+      const getY = v => pT + cH - ((v - yMin) / yR) * cH;
+      const path = points.map((pt, i) => (i === 0 ? "M " : "L ") + getX(i).toFixed(1) + " " + getY(pt[key]).toFixed(1)).join(" ");
+
+      let svg = '<div style="overflow-x:auto;margin-top:12px;"><svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;min-width:380px;height:auto;">';
+      [0, 0.5, 1].forEach(t => {
+        const val = +(yMin + t * yR).toFixed(1);
+        const y = getY(val);
+        svg += '<line x1="' + pL + '" y1="' + y + '" x2="' + (w - pR) + '" y2="' + y + '" stroke="#1e293b" stroke-dasharray="3 3"/>';
+        svg += '<text x="' + (pL - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="#94a3b8" font-size="11">' + val + '</text>';
+      });
+      if (points.length > 1) {
+        svg += '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round"/>';
+      }
+      points.forEach((pt, i) => {
+        const cx = getX(i), cy = getY(pt[key]);
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#090d16" stroke="' + color + '" stroke-width="2.5"/>';
+        svg += '<text x="' + cx + '" y="' + (cy - 9) + '" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + pt[key] + unit + '</text>';
+        svg += '<text x="' + cx + '" y="' + (h - 6) + '" text-anchor="middle" fill="#64748b" font-size="10">' + pt.date.slice(5) + '</text>';
+      });
+      svg += '</svg></div>';
+      return svg;
+    }
+
+    window.setTab = function(t) { state.activeTab = t; render(); };
+    window.setSplit = function(s) { state.activeSplit = s; render(); };
+    window.setDate = function(d) { state.sessionDate = d; };
+    window.changeSlot = function(slotId, exId) { state.selectedExBySlot[slotId] = exId; render(); };
+    window.updSet = function(exId, idx, field, val) { getDraftSets(exId)[idx][field] = val; };
+    window.addSet = function(exId) {
+      const arr = getDraftSets(exId);
+      const last = arr[arr.length - 1] || { w: "", r: 10, rir: 1 };
+      arr.push({ w: last.w, r: last.r, rir: last.rir });
+      render();
+    };
+    window.delSet = function(exId, idx) {
+      const arr = getDraftSets(exId);
+      if (arr.length > 1) { arr.splice(idx, 1); render(); }
+    };
+    window.saveEx = function(exId) {
+      const arr = getDraftSets(exId);
+      const valid = [];
+      for (let i = 0; i < arr.length; i++) {
+        const w = parseFloat(arr[i].w), r = parseInt(arr[i].r, 10), rir = parseFloat(arr[i].rir);
+        if (!isNaN(w) && w > 0 && !isNaN(r) && r > 0) {
+          valid.push({ w: w, r: r, rir: isNaN(rir) ? 1 : rir });
+        }
+      }
+      if (!valid.length) { showToast("Въведи тежест и повторения поне за 1 серия.", "error"); return; }
+
+      const prevLogs = state.logs.filter(l => l.exerciseId === exId).sort((a, b) => new Date(a.date) - new Date(b.date));
+      const prevM = prevLogs.length ? calcSessionMetrics(prevLogs[prevLogs.length - 1].sets) : null;
+      const newM = calcSessionMetrics(valid);
+
+      state.logs.push({
+        id: "log_" + Date.now(),
+        date: state.sessionDate,
+        split: state.activeSplit,
+        exerciseId: exId,
+        sets: valid
+      });
+      delete state.draftSetsByEx[exId];
+      safeSet(STORAGE_LOGS, state.logs);
+
+      if (prevM && prevM.avgE1RM > 0) {
+        const diff = (((newM.avgE1RM - prevM.avgE1RM) / prevM.avgE1RM) * 100).toFixed(1);
+        showToast((parseFloat(diff) > 0 ? "🏆 НОВ РЕКОРД! " : "Записано! ") + "e1RM: " + newM.avgE1RM + " кг (" + (parseFloat(diff) >= 0 ? "+" : "") + diff + "%)");
+      } else {
+        showToast("Записано! Начален e1RM: " + newM.avgE1RM + " кг");
+      }
+    };
+    window.delLog = function(id) {
+      state.logs = state.logs.filter(l => l.id !== id);
+      safeSet(STORAGE_LOGS, state.logs);
+      showToast("Записът е изтрит.");
+    };
+    window.setChartEx = function(id) { state.chartExerciseId = id; render(); };
+    window.addWeight = function() {
+      const wEl = document.getElementById("wIn");
+      const dEl = document.getElementById("dIn");
+      const val = parseFloat(wEl ? wEl.value : "");
+      if (isNaN(val) || val < 40 || val > 200) { showToast("Въведи валидно тегло в кг.", "error"); return; }
+      state.weights.push({ id: "w_" + Date.now(), date: dEl.value || state.newWeightDate, weight: +val.toFixed(1) });
+      safeSet(STORAGE_WEIGHTS, state.weights);
+      showToast("Теглото (" + val.toFixed(1) + " кг) е записано!");
+    };
+    window.exportData = function() {
+      const dataStr = JSON.stringify({ logs: state.logs, weights: state.weights }, null, 2);
+      const blob = new Blob([dataStr], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "hypertrophy-os-backup-" + new Date().toISOString().split("T")[0] + ".json";
+      a.click();
+      showToast("Архивният файл е свален!");
+    };
+    window.importData = function(e) {
+      const f = e.target.files[0];
+      if (!f) return;
+      const r = new FileReader();
+      r.onload = function(ev) {
+        try {
+          const p = JSON.parse(ev.target.result);
+          if (Array.isArray(p.logs)) state.logs = p.logs;
+          if (Array.isArray(p.weights)) state.weights = p.weights;
+          safeSet(STORAGE_LOGS, state.logs);
+          safeSet(STORAGE_WEIGHTS, state.weights);
+          showToast("Данните са възстановени!");
+        } catch (err) { showToast("Грешен файл.", "error"); }
+      };
+      r.readAsText(f);
+    };
+    window.resetData = function() {
+      if (confirm("Изчистване на всички записи?")) {
+        state.logs = [];
+        state.weights = [];
+        state.draftSetsByEx = {};
+        safeSet(STORAGE_LOGS, []);
+        safeSet(STORAGE_WEIGHTS, []);
+        showToast("Дневникът е изчистен!");
+      }
+    };
+
+    function render() {
+      const root = document.getElementById("app");
+      const analysis = analyzePerformance();
+      const activeSplitObj = WORKOUT_SPLITS[state.activeSplit];
+
+      let bodyHtml = "";
+
+      if (state.activeTab === "workout") {
+        bodyHtml += `
+          <div class="timer-bar">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <span style="font-size:12px;color:#94a3b8;font-weight:700;">⏱ ПОЧИВКА:</span>
+              <span id="timerDisp" class="timer-display ${state.timerSeconds === 0 ? "done" : ""}">${formatSeconds(state.timerSeconds)}</span>
+            </div>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+              <button class="btn ${state.timerPreset === 90 ? "btn-timer-active" : ""}" onclick="setTimerPreset(90)">90 сек</button>
+              <button class="btn ${state.timerPreset === 120 ? "btn-timer-active" : ""}" onclick="setTimerPreset(120)">2 мин</button>
+              <button class="btn ${state.timerPreset === 180 ? "btn-timer-active" : ""}" onclick="setTimerPreset(180)">3 мин</button>
+              <button id="timerToggleBtn" class="btn" style="border-color:#10b981;color:#6ee7b7;" onclick="toggleTimer()">${state.timerRunning ? "⏸ Пауза" : "▶ Старт"}</button>
+              <button class="btn" onclick="resetTimer()">↺</button>
+            </div>
+          </div>
+
+          <div class="momentum-banner">
+            <div style="display:flex;align-items:center;gap:12px;flex:1;min-width:220px;">
+              <div class="score-box">${analysis.score}</div>
+              <div>
+                <div style="font-size:13px;font-weight:700;color:#fff;">${analysis.rankTitle} <span style="color:#34d399;font-size:11px;">(${analysis.currentW} / 78 кг)</span></div>
+                <div style="font-size:11px;color:#cbd5e1;font-style:italic;margin-top:2px;">„${analysis.quote}“</div>
+              </div>
+            </div>
+            <button class="btn" style="border-color:#6366f1;color:#a5b4fc;" onclick="setTab('coach')">9 Цели →</button>
+          </div>
+
+          <div style="margin-top:16px;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:0.5px;">
+            Избери тренировка за днес:
+          </div>
+          <div class="split-grid">
+            ${Object.values(WORKOUT_SPLITS).map(item => `
+              <button class="split-card ${state.activeSplit === item.id ? "active" : ""}" onclick="setSplit('${item.id}')">
+                <div style="font-weight:800;font-size:13px;">${item.label}</div>
+                <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${item.subtitle}</div>
+              </button>
+            `).join("")}
+          </div>
+        `;
+
+        activeSplitObj.slots.forEach((slot, idx) => {
+          const exId = state.selectedExBySlot[slot.slotId] || slot.defaultEx;
+          const ex = EXERCISES_DB[exId];
+          const target = computeNextTarget(exId);
+          const sets = getDraftSets(exId);
+
+          const titleHtml = slot.options.length > 1
+            ? `<select class="ex-select" onchange="changeSlot('${slot.slotId}', this.value)">
+                ${slot.options.map(o => `<option value="${o}" ${o === exId ? "selected" : ""}>${EXERCISES_DB[o].name} ${o === slot.defaultEx ? "(Основно)" : "(Алтернатива)"}</option>`).join("")}
+               </select>`
+            : `<div class="ex-title">${ex.name}</div>`;
+
+          bodyHtml += `
+            <div class="card">
+              <div class="card-header">
+                <div style="flex:1;">
+                  <div class="ex-meta">#${idx + 1} • ${ex.category} • ${ex.sets} × ${ex.repRange[0] === ex.repRange[1] ? ex.repRange[0] : ex.repRange[0] + "–" + ex.repRange[1]} повт. (${ex.targetRir} RIR)</div>
+                  ${titleHtml}
+                </div>
+                ${target ? `<span class="${target.badgeClass}">${target.action}</span>` : ""}
+              </div>
+
+              ${target ? `
+                <div class="guidance">
+                  <div>🎯 <strong>Днешна цел:</strong> ${target.recWeight ? target.recWeight + " кг" : "Избери тежест"} × ${target.recReps} повт. <span style="color:#94a3b8;">(${ex.unitNote})</span></div>
+                  <p>${target.reason}</p>
+                  <p class="note">Форм-чек: ${ex.notes}</p>
+                </div>
+              ` : ""}
+
+              <div class="set-row set-header">
+                <div>Серия</div><div>Тежест (кг)</div><div>Повт.</div><div>RIR</div><div></div>
+              </div>
+              ${sets.map((s, sIdx) => `
+                <div class="set-row">
+                  <div style="font-weight:700;font-size:13px;color:#cbd5e1;">#${sIdx + 1}</div>
+                  <div><input type="number" step="0.5" value="${s.w}" placeholder="кг" oninput="updSet('${exId}', ${sIdx}, 'w', this.value)" /></div>
+                  <div><input type="number" value="${s.r}" placeholder="повт." oninput="updSet('${exId}', ${sIdx}, 'r', this.value)" /></div>
+                  <div>
+                    <select onchange="updSet('${exId}', ${sIdx}, 'rir', this.value)">
+                      ${[0, 0.5, 1, 1.5, 2, 3].map(v => `<option value="${v}" ${Number(s.rir) === v ? "selected" : ""}>${v}</option>`).join("")}
+                    </select>
+                  </div>
+                  <div style="text-align:right;"><button class="btn" style="padding:5px 8px;" onclick="delSet('${exId}', ${sIdx})">✕</button></div>
+                </div>
+              `).join("")}
+
+              <div class="card-footer">
+                <button class="btn" onclick="addSet('${exId}')">+ Серия</button>
+                <button class="btn btn-primary" onclick="saveEx('${exId}')">✓ Запиши & Изчисли прогрес</button>
+              </div>
+            </div>
+          `;
+        });
+      } else if (state.activeTab === "coach") {
+        const unlockedCount = analysis.badges.filter(b => b.unlocked).length;
+        bodyHtml += `
+          <div class="card" style="margin-top:16px;">
+            <div style="font-size:11px;color:#a5b4fc;font-weight:700;text-transform:uppercase;">AI Performance & Long-Term Roadmap</div>
+            <div style="font-size:20px;font-weight:800;color:#fff;margin-top:4px;">${analysis.rankTitle}</div>
+            <div style="font-size:13px;color:#cbd5e1;margin-top:4px;">Momentum Score: <strong style="color:#a5b4fc;">${analysis.score} / 100</strong></div>
+
+            <div class="guidance" style="margin-top:14px;">
+              <div style="display:flex;justify-content:space-between;font-size:12px;">
+                <span>Път към финалната цел: <strong>70.0 кг ➔ 78.0 кг</strong></span>
+                <span style="color:#34d399;font-weight:700;">${analysis.currentW} кг (${analysis.goalPct}%)</span>
+              </div>
+              <div class="progress-bar-bg"><div class="progress-bar-fill" style="width:${analysis.goalPct}%;"></div></div>
+              <div style="display:flex;justify-content:space-between;font-size:11px;color:#94a3b8;">
+                <span>Старт: 70.0 кг</span>
+                <span>Качени: +${analysis.gainedKg} кг</span>
+                <span>Цел: 76–80 кг</span>
+              </div>
+            </div>
+
+            <div class="kpi-grid kpi-grid-4">
+              <div class="kpi-box"><div class="kpi-label">Тренировки</div><div class="kpi-val">${analysis.totalWorkouts}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Упражнения с ръст</div><div class="kpi-val" style="color:#34d399;">${analysis.prCount} / ${analysis.trends.length}</div></div>
+              <div class="kpi-box"><div class="kpi-label">Общ тонаж</div><div class="kpi-val" style="color:#a5b4fc;">${(analysis.totalTonnage / 1000).toFixed(1)} т</div></div>
+              <div class="kpi-box"><div class="kpi-label">Отключени цели</div><div class="kpi-val" style="color:#fcd34d;">${unlockedCount} / ${analysis.badges.length}</div></div>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ex-title">🏅 9 Дългосрочни постижения до целта 78.0 кг</div>
+            <div style="font-size:12px;color:#94a3b8;margin-top:2px;">Всяка цел има собствен прогрес-бар и се отключва при достигане на реалния резултат.</div>
+            <div class="badges-grid">
+              ${analysis.badges.map(b => `
+                <div class="ach-card ${b.unlocked ? "unlocked" : "locked"}">
+                  <div style="display:flex;justify-content:space-between;align-items:center;">
+                    <span style="font-size:22px;">${b.icon}</span>
+                    <span class="${b.unlocked ? "badge badge-green" : "badge"}">${b.unlocked ? "✓ Отключено" : b.tier}</span>
+                  </div>
+                  <div style="font-weight:700;font-size:14px;color:#fff;margin-top:8px;">${b.title}</div>
+                  <div style="font-size:11px;color:#94a3b8;margin-top:2px;">${b.desc}</div>
+                  <div class="progress-bar-bg" style="height:7px;margin-top:10px;">
+                    <div class="progress-bar-fill" style="width:${b.pct}%;"></div>
+                  </div>
+                  <div style="display:flex;justify-content:space-between;font-size:11px;color:#cbd5e1;margin-top:4px;">
+                    <span>Прогрес: <strong>${b.cur}${b.unit}</strong> / ${b.target}${b.unit}</span>
+                    <span style="color:#a5b4fc;font-weight:700;">${b.pct}%</span>
+                  </div>
+                </div>
+              `).join("")}
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="ex-title" style="margin-bottom:10px;">📊 Класация по силов прогрес (e1RM %)</div>
+            ${analysis.trends.length ? analysis.trends.map(t => `
+              <div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid #1e293b;font-size:13px;">
+                <div><strong>${t.name}</strong> <span style="color:#94a3b8;font-size:11px;">(${t.first} ➔ ${t.last} кг)</span></div>
+                <span class="${t.pct > 0 ? "badge badge-green" : "badge"}">${t.pct > 0 ? "+" + t.pct + "%" : t.pct + "%"}</span>
+              </div>
+            `).join("") : '<p style="font-size:12px;color:#94a3b8;">Запиши поне 2 тренировки на упражнение за сравнение.</p>'}
+          </div>
+        `;
+      } else if (state.activeTab === "analytics") {
+        const filtered = state.logs.filter(l => l.exerciseId === state.chartExerciseId).sort((a, b) => new Date(a.date) - new Date(b.date));
+        const pts = filtered.map((it, i) => {
+          const m = calcSessionMetrics(it.sets);
+          const prev = i > 0 ? calcSessionMetrics(filtered[i - 1].sets) : null;
+          const pct = prev && prev.avgE1RM > 0 ? +(((m.avgE1RM - prev.avgE1RM) / prev.avgE1RM) * 100).toFixed(1) : 0;
+          return { date: it.date, avgE1RM: m.avgE1RM, tonnage: m.tonnage, pct: pct, sum: it.sets.map(s => s.w + "×" + s.r).join(", ") };
+        });
+
+        bodyHtml += `
+          <div class="card" style="margin-top:16px;">
+            <div class="ex-title" style="margin-bottom:8px;">Графика на прогреса (e1RM)</div>
+            <select class="ex-select" onchange="setChartEx(this.value)">
+              ${Object.values(EXERCISES_DB).map(ex => `<option value="${ex.id}" ${ex.id === state.chartExerciseId ? "selected" : ""}>${ex.name}</option>`).join("")}
+            </select>
+            ${renderChartSVG(pts, "avgE1RM", " кг", "#6366f1")}
+            ${pts.length ? `
+              <table>
+                <thead><tr><th>Дата</th><th>Серии</th><th>e1RM</th><th>Промяна</th></tr></thead>
+                <tbody>
+                  ${pts.map((r, i) => `
+                    <tr>
+                      <td>${r.date}</td>
+                      <td>${r.sum}</td>
+                      <td><strong>${r.avgE1RM} кг</strong></td>
+                      <td style="color:${r.pct > 0 ? "#34d399" : "#94a3b8"};font-weight:700;">${i === 0 ? "База" : (r.pct > 0 ? "+" : "") + r.pct + "%"}</td>
+                    </tr>
+                  `).join("")}
+                </tbody>
+              </table>
+            ` : ""}
+          </div>
+        `;
+      } else if (state.activeTab === "bulk") {
+        const sortedW = [...state.weights].sort((a, b) => new Date(a.date) - new Date(b.date));
+        const curW = sortedW.length ? sortedW[sortedW.length - 1].weight : 70.0;
+        let rate = 0, st = "Оптимален Lean Bulk", adv = "Темпът ти е точно в целта (+250–350 г/седм.).", bCls = "badge badge-green";
+        if (sortedW.length > 1) {
+          const f = sortedW[0], l = sortedW[sortedW.length - 1];
+          const wks = Math.max(1, (new Date(l.date) - new Date(f.date)) / 86400000) / 7;
+          rate = +((l.weight - f.weight) / wks).toFixed(2);
+          if (rate < 0.20) { st = "Под целта"; adv = "Добави +150–200 kcal дневно."; bCls = "badge badge-amber"; }
+          else if (rate > 0.40) { st = "Над целта"; adv = "Намали приема със 100–150 kcal."; bCls = "badge badge-red"; }
+        }
+        bodyHtml += `
+          <div class="card" style="margin-top:16px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+              <div class="ex-title">Lean Bulk (70.0 ➔ 78.0 кг)</div>
+              <span class="${bCls}">${st}</span>
+            </div>
+            <div class="kpi-grid kpi-grid-3">
+              <div class="kpi-box"><div class="kpi-label">Текущо тегло</div><div class="kpi-val">${curW} кг</div></div>
+              <div class="kpi-box"><div class="kpi-label">Седмичен темп</div><div class="kpi-val" style="color:#34d399;">${rate >= 0 ? "+" + rate : rate} кг</div></div>
+              <div class="kpi-box"><div class="kpi-label">До цел 78 кг</div><div class="kpi-val" style="color:#a5b4fc;">${Math.max(0, +(78 - curW).toFixed(1))} кг</div></div>
+            </div>
+            <div class="guidance">💡 ${adv}</div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center;">
+              <input id="dIn" type="date" value="${state.newWeightDate}" />
+              <input id="wIn" type="number" step="0.1" placeholder="Тегло (кг)" style="width:120px;" />
+              <button class="btn btn-emerald" onclick="addWeight()">+ Запиши</button>
+            </div>
+            ${renderChartSVG(sortedW, "weight", " кг", "#10b981")}
+          </div>
+        `;
+      } else if (state.activeTab === "history") {
+        const rev = [...state.logs].sort((a, b) => new Date(b.date) - new Date(a.date));
+        bodyHtml += `
+          <div class="card" style="margin-top:16px;">
+            <div class="ex-title" style="margin-bottom:10px;">История (${state.logs.length} записа)</div>
+            ${rev.length ? rev.map(it => {
+              const ex = EXERCISES_DB[it.exerciseId];
+              const m = calcSessionMetrics(it.sets);
+              return `
+                <div style="padding:10px 0;border-bottom:1px solid #1e293b;display:flex;justify-content:space-between;align-items:center;gap:8px;">
+                  <div>
+                    <div style="font-size:11px;color:#a5b4fc;font-weight:700;">${it.split.toUpperCase()} • ${it.date}</div>
+                    <div style="font-size:14px;font-weight:700;">${ex ? ex.name : it.exerciseId}</div>
+                    <div style="font-size:12px;color:#cbd5e1;">${it.sets.map(s => s.w + "кг × " + s.r + " (RIR " + s.rir + ")").join(" | ")}</div>
+                  </div>
+                  <div style="text-align:right;">
+                    <div style="font-size:12px;color:#34d399;font-weight:700;">${m.avgE1RM} кг</div>
+                    <button class="btn btn-danger" style="margin-top:4px;padding:4px 8px;font-size:11px;" onclick="delLog('${it.id}')">Изтрий</button>
+                  </div>
+                </div>
+              `;
+            }).join("") : '<p style="font-size:13px;color:#94a3b8;">Няма записани тренировки.</p>'}
+          </div>
+        `;
+      }
+
+      root.innerHTML = `
+        ${state.toast ? `<div class="toast ${state.toast.type === "error" ? "error" : ""}">${state.toast.msg}</div>` : ""}
+        <header>
+          <div class="header-top">
+            <div>
+              <div class="brand"><span class="dot"></span> HypertrophyOS <span style="font-weight:400;color:#a5b4fc;font-size:13px;">• PPL</span></div>
+              <div class="sub-brand">Manual Split, 9 Milestones & Rest Timer</div>
+            </div>
+            <div class="toolbar">
+              <button class="btn" onclick="exportData()">⬇ Export</button>
+              <button class="btn" onclick="document.getElementById('impFile').click()">⬆ Import</button>
+              <input id="impFile" type="file" accept=".json" style="display:none;" onchange="importData(event)" />
+              <button class="btn btn-danger" onclick="resetData()">Reset</button>
+            </div>
+          </div>
+          <div class="tabs">
+            <button class="tab ${state.activeTab === "workout" ? "active" : ""}" onclick="setTab('workout')">1. Тренировка</button>
+            <button class="tab ${state.activeTab === "coach" ? "active" : ""}" onclick="setTab('coach')">2. Анализ & 9 Цели</button>
+            <button class="tab ${state.activeTab === "analytics" ? "active" : ""}" onclick="setTab('analytics')">3. Графики (%)</button>
+            <button class="tab ${state.activeTab === "bulk" ? "active" : ""}" onclick="setTab('bulk')">4. Тегло (70→78)</button>
+            <button class="tab ${state.activeTab === "history" ? "active" : ""}" onclick="setTab('history')">5. История (${state.logs.length})</button>
+          </div>
+        </header>
+
+        <div class="container">
+          <div class="banner">
+            <div>
+              <div style="font-size:11px;color:#94a3b8;">Активна тренировка (Ръчен избор):</div>
+              <div style="font-size:15px;font-weight:800;color:#a5b4fc;">${activeSplitObj.label}</div>
+              <div style="font-size:11px;color:#64748b;">Ротация 3 ON / 1 OFF • ${activeSplitObj.subtitle}</div>
+            </div>
+            <div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">
+              <select onchange="setSplit(this.value)" style="font-size:12px;padding:6px 8px;">
+                <option value="push" ${state.activeSplit === "push" ? "selected" : ""}>PUSH (Бутащи)</option>
+                <option value="pull" ${state.activeSplit === "pull" ? "selected" : ""}>PULL (Дърпащи)</option>
+                <option value="legs" ${state.activeSplit === "legs" ? "selected" : ""}>LEGS (Крака)</option>
+              </select>
+              <input type="date" value="${state.sessionDate}" onchange="setDate(this.value)" style="font-size:12px;padding:6px 8px;" />
+            </div>
+          </div>
+          ${bodyHtml}
+        </div>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
