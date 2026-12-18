@@ -1,0 +1,1403 @@
+<!DOCTYPE html>
+<html lang="bg">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>HypertrophyOS — PPL</title>
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="HypertrophyOS" />
+  <meta name="theme-color" content="#090d16" />
+
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Cdefs%3E%3ClinearGradient id='bg' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%230b1120'/%3E%3Cstop offset='100%25' stop-color='%231e1b4b'/%3E%3C/linearGradient%3E%3ClinearGradient id='acc' x1='0%25' y1='0%25' x2='100%25' y2='100%25'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2310b981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='512' height='512' rx='112' fill='url(%23bg)'/%3E%3Crect x='24' y='24' width='464' height='464' rx='92' fill='none' stroke='url(%23acc)' stroke-width='8' stroke-opacity='0.45'/%3E%3Cg fill='url(%23acc)'%3E%3Crect x='92' y='236' width='328' height='40' rx='20'/%3E%3Crect x='116' y='160' width='44' height='192' rx='18'/%3E%3Crect x='352' y='160' width='44' height='192' rx='18'/%3E%3Crect x='66' y='194' width='36' height='124' rx='14'/%3E%3Crect x='410' y='194' width='36' height='124' rx='14'/%3E%3C/g%3E%3Cpath d='M168 388 L224 340 L282 364 L344 306' fill='none' stroke='%2334d399' stroke-width='14' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='344' cy='306' r='12' fill='%2334d399'/%3E%3C/svg%3E" />
+  <link id="appleTouchIcon" rel="apple-touch-icon" sizes="180x180" href="" />
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: #090d16;
+      color: #f1f5f9;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      padding-bottom: 80px;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 14px; }
+    header {
+      background: #0b1120;
+      border-bottom: 1px solid #1e293b;
+      position: sticky;
+      top: 0;
+      z-index: 30;
+    }
+    .header-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px;
+      max-width: 960px;
+      margin: 0 auto;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: 17px; font-weight: 800; color: #fff; }
+    .brand-logo { width: 34px; height: 34px; border-radius: 10px; display: block; box-shadow: 0 0 12px rgba(99,102,241,0.4); }
+    .sub-brand { font-size: 11px; color: #94a3b8; margin-top: 1px; }
+    .toolbar { display: flex; gap: 6px; flex-wrap: wrap; }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .btn:active { opacity: 0.8; }
+    .btn-primary { background: #4f46e5; border-color: #6366f1; color: #fff; padding: 9px 14px; font-size: 13px; border-radius: 10px; }
+    .btn-emerald { background: #059669; border-color: #10b981; color: #fff; padding: 9px 14px; font-size: 13px; border-radius: 10px; }
+    .btn-danger { background: #3f141e; border-color: #881337; color: #fda4af; }
+    .btn-sm { padding: 5px 9px; font-size: 11px; border-radius: 7px; }
+    .tabs {
+      display: flex;
+      overflow-x: auto;
+      gap: 4px;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 14px;
+    }
+    .tab {
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      color: #94a3b8;
+      padding: 10px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+    .tab.active {
+      color: #a5b4fc;
+      border-bottom-color: #6366f1;
+      background: rgba(99, 102, 241, 0.08);
+    }
+    .banner {
+      background: #111827;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .readiness-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 14px;
+      padding: 14px;
+      margin-top: 12px;
+    }
+    .readiness-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 10px;
+      margin-top: 10px;
+    }
+    .pill-group { display: flex; gap: 6px; margin-top: 6px; flex-wrap: wrap; }
+    .pill {
+      background: #090d16;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active-green { background: rgba(16,185,129,0.18); border-color: #10b981; color: #6ee7b7; }
+    .pill.active-amber { background: rgba(245,158,11,0.18); border-color: #f59e0b; color: #fcd34d; }
+    .pill.active-red { background: rgba(244,63,94,0.18); border-color: #f43f5e; color: #fda4af; }
+    .split-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin: 14px 0 16px 0;
+    }
+    .split-card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: left;
+      cursor: pointer;
+      color: #f1f5f9;
+    }
+    .split-card.active {
+      background: #1e293b;
+      border-color: #6366f1;
+      box-shadow: 0 0 0 1px #6366f1;
+    }
+    .card {
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+    .card.saved-today {
+      border-color: rgba(16, 185, 129, 0.5);
+      box-shadow: 0 0 0 1px rgba(16, 185, 129, 0.2);
+    }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid #1e293b;
+    }
+    .ex-meta { font-size: 11px; color: #94a3b8; margin-bottom: 4px; }
+    .ex-title { font-size: 16px; font-weight: 700; color: #fff; }
+    select, input, textarea {
+      background: #090d16;
+      color: #fff;
+      border: 1px solid #334155;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      font-family: inherit;
+    }
+    select.ex-select { width: 100%; max-width: 440px; font-size: 14px; font-weight: 700; }
+    .note-input {
+      width: 100%;
+      margin-top: 8px;
+      padding: 7px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      color: #cbd5e1;
+      border-color: #1e293b;
+    }
+    .badge {
+      padding: 4px 9px;
+      border-radius: 8px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid #334155;
+      background: #1e293b;
+      color: #cbd5e1;
+      white-space: nowrap;
+    }
+    .badge-green { background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.4); color: #6ee7b7; }
+    .badge-indigo { background: rgba(99, 102, 241, 0.15); border-color: rgba(99, 102, 241, 0.4); color: #a5b4fc; }
+    .badge-amber { background: rgba(245, 158, 11, 0.15); border-color: rgba(245, 158, 11, 0.4); color: #fcd34d; }
+    .badge-red { background: rgba(244, 63, 94, 0.15); border-color: rgba(244, 63, 94, 0.4); color: #fda4af; }
+    .guidance {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      padding: 10px 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+    .guidance strong { color: #f8fafc; }
+    .guidance p { color: #94a3b8; margin-top: 4px; }
+    .plate-box {
+      background: #0b1120;
+      border: 1px dashed #334155;
+      border-radius: 10px;
+      padding: 8px 12px;
+      margin-top: 8px;
+      font-size: 12px;
+      color: #a5b4fc;
+    }
+    .set-row {
+      display: grid;
+      grid-template-columns: 42px 1fr 1fr 68px 32px;
+      gap: 6px;
+      align-items: center;
+      margin-top: 8px;
+    }
+    .set-header {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: #94a3b8;
+      font-weight: 700;
+      margin-top: 12px;
+    }
+    .set-row input, .set-row select { width: 100%; padding: 7px 6px; font-size: 14px; }
+    .card-footer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1px solid #1e293b;
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin: 14px 0;
+    }
+    @media (min-width: 640px) {
+      .kpi-grid-4 { grid-template-columns: repeat(4, 1fr); }
+      .kpi-grid-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .kpi-box {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 12px;
+      padding: 12px;
+    }
+    .kpi-label { font-size: 11px; color: #94a3b8; }
+    .kpi-val { font-size: 18px; font-weight: 800; color: #fff; margin-top: 3px; }
+    .analysis-card {
+      background: linear-gradient(145deg, #0f172a 0%, #111827 55%, #0c1f24 100%);
+      border: 1px solid rgba(99, 102, 241, 0.5);
+      border-radius: 16px;
+      padding: 16px;
+      margin-top: 14px;
+      margin-bottom: 18px;
+    }
+    .grade-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+      font-weight: 900;
+      border: 2px solid #6366f1;
+      background: rgba(99,102,241,0.18);
+      color: #a5b4fc;
+      flex-shrink: 0;
+    }
+    .grade-circle.green { border-color: #10b981; background: rgba(16,185,129,0.18); color: #6ee7b7; }
+    .grade-circle.amber { border-color: #f59e0b; background: rgba(245,158,11,0.18); color: #fcd34d; }
+    .grade-circle.red { border-color: #f43f5e; background: rgba(244,63,94,0.18); color: #fda4af; }
+    .analysis-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid #1e293b;
+      font-size: 13px;
+      flex-wrap: wrap;
+    }
+    .analysis-row:last-child { border-bottom: none; }
+    .vol-row { margin-top: 10px; }
+    .vol-bar-bg { width: 100%; height: 8px; background: #1e293b; border-radius: 999px; overflow: hidden; margin-top: 4px; }
+    .vol-bar-fill { height: 100%; border-radius: 999px; background: #6366f1; }
+    .vol-bar-fill.opt { background: #10b981; }
+    .vol-bar-fill.high { background: #f59e0b; }
+    /* Calendar Styles */
+    .cal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .cal-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; }
+    .cal-dow { text-align: center; font-size: 11px; font-weight: 700; color: #94a3b8; padding-bottom: 4px; }
+    .cal-day {
+      background: #090d16;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      min-height: 62px;
+      padding: 6px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+      color: #cbd5e1;
+    }
+    .cal-day.empty { background: transparent; border-color: transparent; cursor: default; }
+    .cal-day.selected { border-color: #6366f1; box-shadow: 0 0 0 1px #6366f1; background: #111827; }
+    .cal-day-num { font-size: 12px; font-weight: 700; }
+    .cal-tags { display: flex; flex-direction: column; gap: 2px; width: 100%; }
+    .cal-tag {
+      font-size: 9px;
+      font-weight: 800;
+      text-align: center;
+      border-radius: 4px;
+      padding: 2px 2px;
+      text-transform: uppercase;
+    }
+    .tag-push { background: rgba(99,102,241,0.25); color: #a5b4fc; border: 1px solid rgba(99,102,241,0.45); }
+    .tag-pull { background: rgba(16,185,129,0.22); color: #6ee7b7; border: 1px solid rgba(16,185,129,0.45); }
+    .tag-legs { background: rgba(245,158,11,0.22); color: #fcd34d; border: 1px solid rgba(245,158,11,0.45); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; margin-top: 14px; }
+    th, td { padding: 8px 6px; text-align: left; border-bottom: 1px solid #1e293b; }
+    th { color: #94a3b8; font-weight: 600; }
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      right: 18px;
+      left: 18px;
+      max-width: 420px;
+      margin: 0 auto;
+      background: #064e3b;
+      border: 1px solid #10b981;
+      color: #ecfdf5;
+      padding: 12px 16px;
+      border-radius: 12px;
+      font-size: 13px;
+      font-weight: 600;
+      z-index: 99;
+      box-shadow: 0 10px 25px rgba(0,0,0,0.6);
+    }
+    .toast.error { background: #4c0519; border-color: #f43f5e; color: #ffe4e6; }
+  </style>
+</head>
+<body>
+  <div id="app"></div>
+
+  <script>
+    (function generateAppleTouchIcon() {
+      try {
+        var c = document.createElement("canvas");
+        c.width = 180; c.height = 180;
+        var ctx = c.getContext("2d");
+        var bg = ctx.createLinearGradient(0, 0, 180, 180);
+        bg.addColorStop(0, "#0b1120");
+        bg.addColorStop(1, "#1e1b4b");
+        ctx.fillStyle = bg;
+        ctx.fillRect(0, 0, 180, 180);
+        var acc = ctx.createLinearGradient(0, 0, 180, 180);
+        acc.addColorStop(0, "#6366f1");
+        acc.addColorStop(1, "#10b981");
+        ctx.strokeStyle = acc;
+        ctx.lineWidth = 5;
+        ctx.strokeRect(10, 10, 160, 160);
+        ctx.fillStyle = acc;
+        ctx.fillRect(32, 82, 116, 16);
+        ctx.fillRect(42, 54, 16, 72);
+        ctx.fillRect(122, 54, 16, 72);
+        ctx.fillRect(24, 66, 12, 48);
+        ctx.fillRect(144, 66, 12, 48);
+        ctx.strokeStyle = "#34d399";
+        ctx.lineWidth = 6;
+        ctx.lineCap = "round";
+        ctx.lineJoin = "round";
+        ctx.beginPath();
+        ctx.moveTo(58, 144); ctx.lineTo(79, 127); ctx.lineTo(99, 136); ctx.lineTo(122, 114);
+        ctx.stroke();
+        ctx.fillStyle = "#34d399";
+        ctx.beginPath();
+        ctx.arc(122, 114, 5, 0, Math.PI * 2);
+        ctx.fill();
+        var link = document.getElementById("appleTouchIcon");
+        if (link) link.href = c.toDataURL("image/png");
+      } catch (e) {}
+    })();
+
+    var EXERCISES_DB = {
+      incline_db_press: { id: "incline_db_press", name: "Incline Dumbbell Bench Press (30°)", category: "Push • Upper Chest", muscle: "Гърди", sets: 3, unitNote: "кг (на дъмбел)", isBarbell: false, notes: "Дълбоко разтягане долу, контролирано пускане (2-3 сек)." },
+      flat_bb_bench: { id: "flat_bb_bench", name: "Flat Barbell Bench Press", category: "Push • Chest Compound", muscle: "Гърди", sets: 3, unitNote: "кг (с лоста)", isBarbell: true, notes: "Стабилна арка и събрани лопатки; спускане до гърдите." },
+      machine_chest_press: { id: "machine_chest_press", name: "Seated Machine Chest Press", category: "Push • Chest", muscle: "Гърди", sets: 3, unitNote: "кг", isBarbell: false, notes: "Висока стабилност; пълна контракция без отлепяне на раменете." },
+      seated_db_ohp: { id: "seated_db_ohp", name: "Seated Dumbbell Shoulder Press", category: "Push • Delts", muscle: "Предно рамо", sets: 3, unitNote: "кг (на дъмбел)", isBarbell: false, notes: "Облегалка ~75-80°. Бавно пускане и експлозивно избутване." },
+      smith_ohp: { id: "smith_ohp", name: "Smith Machine Shoulder Press", category: "Push • Delts", muscle: "Предно рамо", sets: 3, unitNote: "кг", isBarbell: true, notes: "Спускане до нивото на брадичката." },
+      pec_deck_fly: { id: "pec_deck_fly", name: "Pec Deck Machine Fly", category: "Push • Chest Isolation", muscle: "Гърди", sets: 3, unitNote: "кг", isBarbell: false, notes: "Максимално разтягане без излишна умора в трицепса." },
+      cable_chest_fly: { id: "cable_chest_fly", name: "Cable Chest Flyes", category: "Push • Chest Isolation", muscle: "Гърди", sets: 3, unitNote: "кг (на страна)", isBarbell: false, notes: "Постоянно напрежение по цялата амплитуда." },
+      db_lateral_raise: { id: "db_lateral_raise", name: "Dumbbell Lateral Raise", category: "Push • Lateral Delts", muscle: "Странично рамо", sets: 3, unitNote: "кг (на дъмбел)", isBarbell: false, notes: "Перфектна форма и темпо, без люлеене." },
+      cable_lateral_raise: { id: "cable_lateral_raise", name: "Cable Lateral Raise", category: "Push • Lateral Delts", muscle: "Странично рамо", sets: 3, unitNote: "кг", isBarbell: false, notes: "Максимално съпротивление в разтегната позиция." },
+      overhead_cable_ext_bar: { id: "overhead_cable_ext_bar", name: "Overhead Cable Extension (Straight Bar)", category: "Push • Triceps Long Head", muscle: "Трицепс", sets: 3, unitNote: "кг", isBarbell: false, notes: "Прав лост за стабилност; дълбоко разтягане зад врата." },
+      ez_skullcrusher: { id: "ez_skullcrusher", name: "EZ-Bar Skullcrushers", category: "Push • Triceps Long Head", muscle: "Трицепс", sets: 3, unitNote: "кг", isBarbell: false, notes: "Спускане зад главата." },
+      cable_pushdown_bar: { id: "cable_pushdown_bar", name: "Cable Pushdown (Short Straight Bar)", category: "Push • Triceps", muscle: "Трицепс", sets: 3, unitNote: "кг", isBarbell: false, notes: "Лактите фиксирани до тялото, пълно заключване долу." },
+      cable_pushdown_rope: { id: "cable_pushdown_rope", name: "Cable Rope Pushdown", category: "Push • Triceps", muscle: "Трицепс", sets: 3, unitNote: "кг", isBarbell: false, notes: "Разтваряне на въжето в крайната фаза." },
+
+      lat_pulldown: { id: "lat_pulldown", name: "Lat Pulldown", category: "Pull • Lats (Vertical)", muscle: "Гръб", sets: 3, unitNote: "кг", isBarbell: false, notes: "Пълно разтягане на гърба горе, издърпване към горни гърди." },
+      weighted_pullups: { id: "weighted_pullups", name: "Weighted / Bodyweight Pull-Ups", category: "Pull • Lats", muscle: "Гръб", sets: 3, unitNote: "кг (добавени)", isBarbell: false, notes: "Пълен обхват от вис." },
+      unilateral_machine_row: { id: "unilateral_machine_row", name: "Unilateral Machine Row (Single-Arm)", category: "Pull • Mid-Back", muscle: "Гръб", sets: 3, unitNote: "кг (на ръка)", isBarbell: false, notes: "Едностранно дърпане с опора на гърдите без умора в кръста." },
+      single_arm_db_row: { id: "single_arm_db_row", name: "Single-Arm Dumbbell Bench Row", category: "Pull • Mid-Back", muscle: "Гръб", sets: 3, unitNote: "кг (дъмбел)", isBarbell: false, notes: "Опора на пейка успоредно на земята." },
+      cable_face_pulls: { id: "cable_face_pulls", name: "Cable Face Pulls (Rope)", category: "Pull • Rear Delts", muscle: "Задно рамо", sets: 3, unitNote: "кг", isBarbell: false, notes: "Издърпване към челото с външна ротация." },
+      reverse_pec_deck: { id: "reverse_pec_deck", name: "Reverse Pec Deck Machine", category: "Pull • Rear Delts", muscle: "Задно рамо", sets: 3, unitNote: "кг", isBarbell: false, notes: "Изолиране на задното рамо." },
+      db_hammer_curl: { id: "db_hammer_curl", name: "Dumbbell Hammer Curl", category: "Pull • Brachialis", muscle: "Бицепс", sets: 3, unitNote: "кг (на дъмбел)", isBarbell: false, notes: "Неутрален хват без люлеене." },
+      cable_rope_hammer: { id: "cable_rope_hammer", name: "Cable Rope Hammer Curl", category: "Pull • Brachialis", muscle: "Бицепс", sets: 3, unitNote: "кг", isBarbell: false, notes: "Постоянно напрежение от скрипеца." },
+      seated_concentration_curl: { id: "seated_concentration_curl", name: "Seated Concentration Curl (Dumbbell)", category: "Pull • Biceps Isolation", muscle: "Бицепс", sets: 3, unitNote: "кг (дъмбел)", isBarbell: false, notes: "Лакътят опрян във вътрешната част на бедрото; строга форма." },
+      preacher_curl_db: { id: "preacher_curl_db", name: "Single-Arm Dumbbell Preacher Curl", category: "Pull • Biceps", muscle: "Бицепс", sets: 3, unitNote: "кг (дъмбел)", isBarbell: false, notes: "Максимално напрежение в долна/средна фаза." },
+
+      barbell_back_squat: { id: "barbell_back_squat", name: "Barbell Back Squat (5x5)", category: "Legs • Quads Priority", muscle: "Квадрицепс", sets: 5, unitNote: "кг (с лоста)", isBarbell: true, notes: "Приоритетно упражнение. Пълна дълбочина." },
+      leg_press: { id: "leg_press", name: "45° Leg Press", category: "Legs • Quads & Overall", muscle: "Квадрицепс", sets: 3, unitNote: "кг (дискове)", isBarbell: false, notes: "Пълен обхват без отлепяне на таза." },
+      leg_extension: { id: "leg_extension", name: "Seated Leg Extension Machine", category: "Legs • Rectus Femoris", muscle: "Квадрицепс", sets: 3, unitNote: "кг", isBarbell: false, notes: "Пауза 1 сек. в горна точка." },
+      seated_lying_leg_curl: { id: "seated_lying_leg_curl", name: "Seated / Lying Leg Curl Machine", category: "Legs • Hamstrings", muscle: "Задно бедро", sets: 3, unitNote: "кг", isBarbell: false, notes: "Контролирано спускане без повдигане на таза." },
+      rdl_barbell: { id: "rdl_barbell", name: "Romanian Deadlift (RDL)", category: "Legs • Hamstrings", muscle: "Задно бедро", sets: 3, unitNote: "кг (с лоста)", isBarbell: true, notes: "Спиране при края на тазовата флексия." }
+    };
+
+    var WORKOUT_SPLITS = {
+      push: {
+        id: "push",
+        label: "PUSH (Бутащи)",
+        shortLabel: "PUSH",
+        subtitle: "Гърди • Рамо • Трицепс",
+        slots: [
+          { slotId: "push_1", defaultEx: "incline_db_press", options: ["incline_db_press", "flat_bb_bench", "machine_chest_press"] },
+          { slotId: "push_2", defaultEx: "seated_db_ohp", options: ["seated_db_ohp", "smith_ohp"] },
+          { slotId: "push_3", defaultEx: "pec_deck_fly", options: ["pec_deck_fly", "cable_chest_fly", "machine_chest_press"] },
+          { slotId: "push_4", defaultEx: "db_lateral_raise", options: ["db_lateral_raise", "cable_lateral_raise"] },
+          { slotId: "push_5", defaultEx: "overhead_cable_ext_bar", options: ["overhead_cable_ext_bar", "ez_skullcrusher"] },
+          { slotId: "push_6", defaultEx: "cable_pushdown_bar", options: ["cable_pushdown_bar", "cable_pushdown_rope"] }
+        ]
+      },
+      pull: {
+        id: "pull",
+        label: "PULL (Дърпащи)",
+        shortLabel: "PULL",
+        subtitle: "Гръб • Задно рамо • Бицепс",
+        slots: [
+          { slotId: "pull_1", defaultEx: "lat_pulldown", options: ["lat_pulldown", "weighted_pullups"] },
+          { slotId: "pull_2", defaultEx: "unilateral_machine_row", options: ["unilateral_machine_row", "single_arm_db_row"] },
+          { slotId: "pull_3", defaultEx: "cable_face_pulls", options: ["cable_face_pulls", "reverse_pec_deck"] },
+          { slotId: "pull_4", defaultEx: "db_hammer_curl", options: ["db_hammer_curl", "cable_rope_hammer"] },
+          { slotId: "pull_5", defaultEx: "seated_concentration_curl", options: ["seated_concentration_curl", "preacher_curl_db"] }
+        ]
+      },
+      legs: {
+        id: "legs",
+        label: "LEGS (Крака)",
+        shortLabel: "LEGS",
+        subtitle: "Клек 5x5 • Преса • Бедра",
+        slots: [
+          { slotId: "legs_1", defaultEx: "barbell_back_squat", options: ["barbell_back_squat", "leg_press"] },
+          { slotId: "legs_2", defaultEx: "leg_press", options: ["leg_press", "barbell_back_squat"] },
+          { slotId: "legs_3", defaultEx: "leg_extension", options: ["leg_extension"] },
+          { slotId: "legs_4", defaultEx: "seated_lying_leg_curl", options: ["seated_lying_leg_curl", "rdl_barbell"] }
+        ]
+      }
+    };
+
+    var STORAGE_LOGS = "hypertrophy_os_live_logs_v1";
+    var STORAGE_WEIGHTS = "hypertrophy_os_live_weights_v1";
+    var STORAGE_NOTES = "hypertrophy_os_ex_notes_v1";
+    var STORAGE_DEFAULTS = "hypertrophy_os_slot_defaults_v1";
+    var STORAGE_READINESS = "hypertrophy_os_readiness_v1";
+
+    var MemoryStore = {};
+    function safeGet(key, fallback) {
+      try {
+        var val = window.localStorage ? localStorage.getItem(key) : MemoryStore[key];
+        return val ? JSON.parse(val) : fallback;
+      } catch (e) {
+        return MemoryStore[key] ? JSON.parse(MemoryStore[key]) : fallback;
+      }
+    }
+    function safeSet(key, obj) {
+      var str = JSON.stringify(obj);
+      MemoryStore[key] = str;
+      try { if (window.localStorage) localStorage.setItem(key, str); } catch (e) {}
+    }
+
+    function todayISO() { return new Date().toISOString().split("T")[0]; }
+
+    var state = {
+      logs: safeGet(STORAGE_LOGS, []),
+      weights: safeGet(STORAGE_WEIGHTS, []),
+      exNotes: safeGet(STORAGE_NOTES, {}),
+      slotDefaults: safeGet(STORAGE_DEFAULTS, {}),
+      readinessByDate: safeGet(STORAGE_READINESS, {}),
+      activeTab: "workout",
+      activeSplit: "push",
+      sessionDate: todayISO(),
+      selectedExBySlot: {},
+      draftSetsByEx: {},
+      showPlatesByEx: {},
+      chartExerciseId: "barbell_back_squat",
+      newWeightDate: todayISO(),
+      calYear: new Date().getFullYear(),
+      calMonth: new Date().getMonth(),
+      calSelectedDate: todayISO(),
+      showSessionAnalysis: false,
+      toast: null
+    };
+
+    function showToast(msg, type) {
+      state.toast = { msg: msg, type: type || "success" };
+      render();
+      setTimeout(function() { state.toast = null; render(); }, 3500);
+    }
+
+    function getReadiness(dateStr) {
+      return state.readinessByDate[dateStr] || { sleepScore: "", energy: "good", soreness: "low" };
+    }
+
+    function getReadinessVerdict(r) {
+      var sc = parseFloat(r.sleepScore);
+      var hasScore = !isNaN(sc) && sc > 0;
+      if ((hasScore && sc < 65) || r.energy === "tired" || r.soreness === "high") {
+        return {
+          level: "low",
+          label: "Ниска готовност",
+          badgeClass: "badge badge-amber",
+          advice: "Сънят или възстановяването са занижени. Днес поддържай RIR 2–3 и не гони задължителен рекорд (PR). Избягвай отказ на базовите упражнения."
+        };
+      }
+      if ((hasScore && sc >= 80) && r.energy === "good" && r.soreness !== "high") {
+        return {
+          level: "high",
+          label: "Отлична готовност",
+          badgeClass: "badge badge-green",
+          advice: "Перфектни условия за прогресивно претоварване! Прицели се в +1 повт. или малка стъпка в тежестта при 1–2 RIR (0–1 на изолациите)."
+        };
+      }
+      return {
+        level: "mid",
+        label: "Нормална готовност",
+        badgeClass: "badge badge-indigo",
+        advice: "Работи по план при 1–2 RIR. Натискай, ако загряващите серии се усещат леки."
+      };
+    }
+
+    function getClosestBodyweight(dateStr) {
+      if (!state.weights.length) return 70.0;
+      var sorted = state.weights.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+      var chosen = sorted[0].weight;
+      for (var i = 0; i < sorted.length; i++) {
+        if (sorted[i].date <= dateStr) chosen = sorted[i].weight;
+        else break;
+      }
+      return chosen;
+    }
+
+    function getWeightTrend() {
+      if (state.weights.length < 2) return { rate: 0, mode: "maintenance", label: "Няма достатъчно тегления" };
+      var sorted = state.weights.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+      var first = sorted[0];
+      var last = sorted[sorted.length - 1];
+      var days = Math.max(1, (new Date(last.date) - new Date(first.date)) / 86400000);
+      var weeks = Math.max(1, days / 7);
+      var rate = +((last.weight - first.weight) / weeks).toFixed(2);
+      if (rate >= 0.15) return { rate: rate, mode: "bulk", label: "Lean Bulk (+" + rate + " кг/седм.)" };
+      if (rate <= -0.15) return { rate: rate, mode: "cut", label: "Deficit / Cut (" + rate + " кг/седм.)" };
+      return { rate: rate, mode: "maintenance", label: "Поддържане (" + (rate >= 0 ? "+" : "") + rate + " кг/седм.)" };
+    }
+
+    // Хибриден Epley + Brzycki e1RM с корекция за RIR
+    function calcSetE1RM(weight, reps, rir) {
+      var w = parseFloat(weight) || 0;
+      var r = parseFloat(reps) || 0;
+      var res = isNaN(parseFloat(rir)) ? 1 : Math.max(0, Math.min(5, parseFloat(rir)));
+      if (w <= 0 || r <= 0) return 0;
+      var effReps = r + res;
+      var epley = w * (1 + effReps / 30);
+      var brzycki = effReps < 37 ? (w * 36 / (37 - effReps)) : epley;
+      return (epley + brzycki) / 2;
+    }
+
+    function calcSessionMetrics(sets, bw) {
+      if (!sets || !sets.length) return { avgE1RM: 0, tonnage: 0, totalSets: 0, totalReps: 0, maxWeight: 0, relStrength: 0, relVolume: 0, avgPct1RM: 0 };
+      var sumE1RM = 0, ton = 0, reps = 0, maxW = 0, cnt = 0, sumPct = 0;
+      for (var i = 0; i < sets.length; i++) {
+        var w = parseFloat(sets[i].w) || 0;
+        var r = parseFloat(sets[i].r) || 0;
+        var rir = sets[i].rir;
+        if (w > 0 && r > 0) {
+          var e1rm = calcSetE1RM(w, r, rir);
+          sumE1RM += e1rm;
+          sumPct += e1rm > 0 ? (w / e1rm) * 100 : 0;
+          ton += w * r;
+          reps += r;
+          if (w > maxW) maxW = w;
+          cnt++;
+        }
+      }
+      var avgE = cnt ? +(sumE1RM / cnt).toFixed(2) : 0;
+      var useBw = bw && bw > 0 ? bw : 70;
+      return {
+        avgE1RM: avgE,
+        tonnage: +ton.toFixed(1),
+        totalSets: cnt,
+        totalReps: reps,
+        maxWeight: maxW,
+        relStrength: +(avgE / useBw).toFixed(2),
+        relVolume: +(ton / useBw).toFixed(1),
+        avgPct1RM: cnt ? Math.round(sumPct / cnt) : 0
+      };
+    }
+
+    function calcPlatesPerSide(totalWeight) {
+      var w = parseFloat(totalWeight);
+      if (isNaN(w) || w <= 20) return "Само празен лост (20 кг)";
+      var perSide = (w - 20) / 2;
+      var plates = [25, 20, 15, 10, 5, 2.5, 1.25];
+      var out = [];
+      var rem = perSide;
+      for (var i = 0; i < plates.length; i++) {
+        var p = plates[i];
+        var count = Math.floor((rem + 0.001) / p);
+        if (count > 0) {
+          out.push(count > 1 ? count + "×" + p + " кг" : p + " кг");
+          rem -= count * p;
+        }
+      }
+      var res = out.join(" + ");
+      if (rem > 0.05) res += " (остатък " + rem.toFixed(2) + " кг)";
+      return "На страна: " + res;
+    }
+
+    // Menno Henselmans Coaching Brief за конкретно упражнение
+    function getExerciseCoachBrief(exId) {
+      var history = state.logs.filter(function(l) { return l.exerciseId === exId; }).sort(function(a, b) { return a.date.localeCompare(b.date); });
+      if (!history.length) {
+        return {
+          hasHistory: false,
+          badgeText: "Първа сесия",
+          badgeClass: "badge",
+          lastLine: "Няма предишен запис.",
+          advice: "Направи работни серии в диапазона 65%–85% от 1RM при 1–2 RIR (0–1 на изолации). Това ще стане твоята базова линия."
+        };
+      }
+      var last = history[history.length - 1];
+      var lastBw = getClosestBodyweight(last.date);
+      var lastM = calcSessionMetrics(last.sets, lastBw);
+      var hypLow = +(lastM.avgE1RM * 0.65).toFixed(1);
+      var hypHigh = +(lastM.avgE1RM * 0.85).toFixed(1);
+      var wTrend = getWeightTrend();
+      var setsStr = last.sets.map(function(s) { return s.w + "×" + s.r; }).join(" | ");
+
+      var badgeText = "Прогресивно претоварване";
+      var badgeClass = "badge badge-indigo";
+      var advice = "Зона за хипертрофия (65%–85% e1RM): " + hypLow + "–" + hypHigh + " кг. Стреми се към +1 повт. или леко покачване на тежестта при чиста техника.";
+
+      if (history.length >= 3) {
+        var mPrev2 = calcSessionMetrics(history[history.length - 3].sets, getClosestBodyweight(history[history.length - 3].date));
+        var mPrev1 = calcSessionMetrics(history[history.length - 2].sets, getClosestBodyweight(history[history.length - 2].date));
+        var rLast = getReadiness(last.date);
+        var lowReady = (rLast.sleepScore && parseFloat(rLast.sleepScore) < 65) || rLast.energy === "tired";
+
+        if (lastM.avgE1RM < mPrev1.avgE1RM && mPrev1.avgE1RM < mPrev2.avgE1RM) {
+          if (lowReady) {
+            badgeText = "Временен спад (Умора)";
+            badgeClass = "badge badge-amber";
+            advice = "Има спад в последните сесии, но последният запис е при ниска готовност/сън. Не бързай с deload — оправи съня и запази тежестта (" + lastM.maxWeight + " кг).";
+          } else if (wTrend.mode === "cut") {
+            badgeText = "Запази силата (Cut)";
+            badgeClass = "badge badge-amber";
+            advice = "В калориен дефицит си. Целта по Menno Henselmans е да запазиш механичното напрежение и тежестта, дори ако повторенията леко спаднат.";
+          } else {
+            badgeText = "Препоръка: Deload";
+            badgeClass = "badge badge-red";
+            advice = "2 поредни спада в e1RM при нормално възстановяване. Помисли за Deload седмица (-30–40% обем или по-леки тежести при 3–4 RIR).";
+          }
+        } else if (Math.abs(lastM.avgE1RM - mPrev1.avgE1RM) <= 0.5 && Math.abs(mPrev1.avgE1RM - mPrev2.avgE1RM) <= 0.5) {
+          badgeText = "Плато (3 сесии)";
+          badgeClass = "badge badge-amber";
+          advice = "Застой около " + lastM.avgE1RM + " кг e1RM. Опитай микро-стъпка в тежестта, смяна на броя повторения или 1 допълнителна серия, ако се възстановяваш добре.";
+        } else if (lastM.avgE1RM > mPrev1.avgE1RM) {
+          badgeText = "Възходящ тренд ▲";
+          badgeClass = "badge badge-green";
+          advice = "Силен прогрес! Зона за хипертрофия: " + hypLow + "–" + hypHigh + " кг. Продължавай по същия модел при стриктна техника.";
+        }
+      }
+
+      return {
+        hasHistory: true,
+        badgeText: badgeText,
+        badgeClass: badgeClass,
+        lastM: lastM,
+        lastLine: last.date + ": " + setsStr + " • e1RM " + lastM.avgE1RM + " кг (" + lastM.relStrength + "× BW, ~" + lastM.avgPct1RM + "% 1RM)",
+        advice: advice
+      };
+    }
+
+    function analyzeCurrentSession(splitId, dateStr) {
+      var splitObj = WORKOUT_SPLITS[splitId];
+      if (!splitObj) return null;
+      var bw = getClosestBodyweight(dateStr);
+      var todayLogs = state.logs.filter(function(l) { return l.date === dateStr && l.split === splitId; });
+      var completedSlots = [];
+      var missedSlots = [];
+      var totalTon = 0, totalTonPrev = 0, up = 0, down = 0, same = 0, fresh = 0;
+
+      for (var i = 0; i < splitObj.slots.length; i++) {
+        var slot = splitObj.slots[i];
+        var logForSlot = null;
+        for (var j = 0; j < todayLogs.length; j++) {
+          if (slot.options.indexOf(todayLogs[j].exerciseId) !== -1) {
+            logForSlot = todayLogs[j];
+            break;
+          }
+        }
+        if (!logForSlot) {
+          var chosenId = state.selectedExBySlot[slot.slotId] || state.slotDefaults[slot.slotId] || slot.defaultEx;
+          missedSlots.push(EXERCISES_DB[chosenId].name);
+          continue;
+        }
+        var ex = EXERCISES_DB[logForSlot.exerciseId];
+        var curM = calcSessionMetrics(logForSlot.sets, bw);
+        totalTon += curM.tonnage;
+
+        var prevLogs = state.logs.filter(function(l) {
+          return l.exerciseId === logForSlot.exerciseId && l.id !== logForSlot.id && (l.date < dateStr || (l.date === dateStr && l.id < logForSlot.id));
+        }).sort(function(a, b) { return a.date.localeCompare(b.date); });
+
+        if (!prevLogs.length) {
+          fresh++;
+          completedSlots.push({
+            name: ex.name,
+            badgeText: "Базова сесия",
+            badgeClass: "badge badge-indigo",
+            summary: curM.totalReps + " повт. • e1RM " + curM.avgE1RM + " кг (" + curM.relStrength + "× BW, ~" + curM.avgPct1RM + "% 1RM)"
+          });
+          continue;
+        }
+        var prevM = calcSessionMetrics(prevLogs[prevLogs.length - 1].sets, getClosestBodyweight(prevLogs[prevLogs.length - 1].date));
+        totalTonPrev += prevM.tonnage;
+        var repDiff = curM.totalReps - prevM.totalReps;
+        var e1rmPct = prevM.avgE1RM > 0 ? +(((curM.avgE1RM - prevM.avgE1RM) / prevM.avgE1RM) * 100).toFixed(1) : 0;
+
+        var badgeText = "Без промяна", badgeClass = "badge";
+        if (e1rmPct > 0 || repDiff > 0) {
+          up++;
+          badgeText = e1rmPct > 0 ? "▲ +" + e1rmPct + "% e1RM" : "▲ +" + repDiff + " повт.";
+          badgeClass = "badge badge-green";
+        } else if (e1rmPct < 0 || repDiff < 0) {
+          down++;
+          badgeText = "▼ " + e1rmPct + "% e1RM";
+          badgeClass = "badge badge-red";
+        } else {
+          same++;
+        }
+
+        completedSlots.push({
+          name: ex.name,
+          badgeText: badgeText,
+          badgeClass: badgeClass,
+          summary: (repDiff >= 0 ? "+" : "") + repDiff + " повт. • e1RM " + curM.avgE1RM + " кг (" + curM.relStrength + "× BW, ~" + curM.avgPct1RM + "% 1RM)"
+        });
+      }
+
+      var r = getReadiness(dateStr);
+      var rv = getReadinessVerdict(r);
+      var wTrend = getWeightTrend();
+
+      var grade = "B", gradeCls = "green", verdict = "Добра и стабилна сесия.";
+      if (completedSlots.length === 0) {
+        grade = "—"; gradeCls = ""; verdict = "Запиши поне 1 упражнение, за да получиш оценка.";
+      } else if (missedSlots.length > 0) {
+        grade = "B-"; gradeCls = "amber"; verdict = "Завърши " + completedSlots.length + " от " + splitObj.slots.length + " упражнения. Има " + missedSlots.length + " пропуснати.";
+      } else if (up > 0 && down === 0) {
+        grade = up >= 3 ? "A+" : "A"; gradeCls = "green";
+        verdict = "Отлично представяне! Постигна чист прогрес на " + up + " упражнения без спадове (" + wTrend.label + ").";
+      } else if (up >= down) {
+        grade = "B+"; gradeCls = "green";
+        verdict = "Силна сесия с прогрес на " + up + " упражнения. Продължавай в същия дух.";
+      } else if (rv.level === "low") {
+        grade = "B"; gradeCls = "amber";
+        verdict = "Има спад, но готовността ти днес беше ниска (" + rv.label + "). По-добре наблегни на съня и храната, вместо да сменяш програмата.";
+      } else {
+        grade = "C+"; gradeCls = "red";
+        verdict = "Повече упражнения са със спад спрямо предишната сесия. Следи умората — при 2-ри пореден спад направи Deload седмица.";
+      }
+
+      return {
+        splitLabel: splitObj.label,
+        date: dateStr,
+        bw: bw,
+        relVolume: +(totalTon / (bw || 70)).toFixed(1),
+        totalTon: Math.round(totalTon),
+        tonDiff: Math.round(totalTon - totalTonPrev),
+        totalSlots: splitObj.slots.length,
+        completedSlots: completedSlots,
+        missedSlots: missedSlots,
+        up: up, down: down, same: same, fresh: fresh,
+        grade: grade, gradeCls: gradeCls, verdict: verdict, wTrend: wTrend
+      };
+    }
+
+    function getWeeklyHardSets() {
+      var cutoff = new Date();
+      cutoff.setDate(cutoff.getDate() - 7);
+      var cutoffStr = cutoff.toISOString().split("T")[0];
+      var counts = {
+        "Гърди": 0, "Гръб": 0, "Предно рамо": 0, "Странично рамо": 0,
+        "Задно рамо": 0, "Бицепс": 0, "Трицепс": 0, "Квадрицепс": 0, "Задно бедро": 0
+      };
+      for (var i = 0; i < state.logs.length; i++) {
+        var l = state.logs[i];
+        if (l.date >= cutoffStr) {
+          var ex = EXERCISES_DB[l.exerciseId];
+          if (ex && counts.hasOwnProperty(ex.muscle)) {
+            for (var j = 0; j < l.sets.length; j++) {
+              var rir = parseFloat(l.sets[j].rir);
+              if (isNaN(rir) || rir <= 3) counts[ex.muscle]++;
+            }
+          }
+        }
+      }
+      return counts;
+    }
+
+    function getDraftSets(exId) {
+      if (state.draftSetsByEx[exId]) return state.draftSetsByEx[exId];
+      var ex = EXERCISES_DB[exId];
+      var arr = [];
+      for (var i = 0; i < ex.sets; i++) arr.push({ w: "", r: "", rir: 1 });
+      state.draftSetsByEx[exId] = arr;
+      return arr;
+    }
+
+    function renderChartSVG(points, key, unit, color) {
+      if (!points || !points.length) {
+        return '<div class="guidance" style="text-align:center;padding:20px;">Няма достатъчно данни за графика.</div>';
+      }
+      var w = 620, h = 200, pL = 44, pR = 20, pT = 22, pB = 30;
+      var cW = w - pL - pR, cH = h - pT - pB;
+      var vals = points.map(function(p) { return p[key]; });
+      var minV = Math.min.apply(null, vals), maxV = Math.max.apply(null, vals);
+      var span = maxV - minV || 1;
+      var yMin = minV - span * 0.15, yMax = maxV + span * 0.15, yR = yMax - yMin || 1;
+      function getX(i) { return points.length === 1 ? pL + cW / 2 : pL + (i / (points.length - 1)) * cW; }
+      function getY(v) { return pT + cH - ((v - yMin) / yR) * cH; }
+      var path = "";
+      for (var i = 0; i < points.length; i++) {
+        path += (i === 0 ? "M " : "L ") + getX(i).toFixed(1) + " " + getY(points[i][key]).toFixed(1) + " ";
+      }
+      var svg = '<div style="overflow-x:auto;margin-top:12px;"><svg viewBox="0 0 ' + w + ' ' + h + '" style="width:100%;min-width:360px;height:auto;">';
+      var ticks = [0, 0.5, 1];
+      for (var t = 0; t < ticks.length; t++) {
+        var val = +(yMin + ticks[t] * yR).toFixed(1);
+        var y = getY(val);
+        svg += '<line x1="' + pL + '" y1="' + y + '" x2="' + (w - pR) + '" y2="' + y + '" stroke="#1e293b" stroke-dasharray="3 3"/>';
+        svg += '<text x="' + (pL - 6) + '" y="' + (y + 4) + '" text-anchor="end" fill="#94a3b8" font-size="11">' + val + '</text>';
+      }
+      if (points.length > 1) {
+        svg += '<path d="' + path + '" fill="none" stroke="' + color + '" stroke-width="3" stroke-linecap="round"/>';
+      }
+      for (var k = 0; k < points.length; k++) {
+        var cx = getX(k), cy = getY(points[k][key]);
+        svg += '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#090d16" stroke="' + color + '" stroke-width="2.5"/>';
+        svg += '<text x="' + cx + '" y="' + (cy - 9) + '" text-anchor="middle" fill="#fff" font-size="11" font-weight="700">' + points[k][key] + unit + '</text>';
+        svg += '<text x="' + cx + '" y="' + (h - 6) + '" text-anchor="middle" fill="#64748b" font-size="10">' + points[k].date.slice(5) + '</text>';
+      }
+      svg += '</svg></div>';
+      return svg;
+    }
+
+    // Window actions
+    window.setTab = function(t) { state.activeTab = t; render(); };
+    window.setSplit = function(s) { state.activeSplit = s; state.showSessionAnalysis = false; render(); };
+    window.setDate = function(d) { state.sessionDate = d; render(); };
+    window.changeSlot = function(slotId, exId) { state.selectedExBySlot[slotId] = exId; render(); };
+    window.saveDefaultSlot = function(slotId, exId) {
+      state.slotDefaults[slotId] = exId;
+      safeSet(STORAGE_DEFAULTS, state.slotDefaults);
+      showToast("★ Запазено като основно упражнение!");
+    };
+    window.saveExNote = function(exId, val) {
+      state.exNotes[exId] = val;
+      safeSet(STORAGE_NOTES, state.exNotes);
+    };
+    window.togglePlates = function(exId) {
+      state.showPlatesByEx[exId] = !state.showPlatesByEx[exId];
+      render();
+    };
+    window.copyLastSession = function(exId) {
+      var hist = state.logs.filter(function(l) { return l.exerciseId === exId; }).sort(function(a, b) { return a.date.localeCompare(b.date); });
+      if (!hist.length) { showToast("Няма предишна сесия за това упражнение.", "error"); return; }
+      var last = hist[hist.length - 1];
+      state.draftSetsByEx[exId] = last.sets.map(function(s) { return { w: s.w, r: s.r, rir: s.rir }; });
+      showToast("↺ Попълнено от " + last.date);
+    };
+    window.setReadinessField = function(field, val) {
+      var cur = getReadiness(state.sessionDate);
+      var updated = { sleepScore: cur.sleepScore, energy: cur.energy, soreness: cur.soreness };
+      updated[field] = val;
+      state.readinessByDate[state.sessionDate] = updated;
+      safeSet(STORAGE_READINESS, state.readinessByDate);
+      if (field !== "sleepScore") render();
+    };
+    window.toggleSessionAnalysis = function(show) {
+      state.showSessionAnalysis = show;
+      render();
+      if (show) {
+        setTimeout(function() {
+          var el = document.getElementById("sessionAnalysisPanel");
+          if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+        }, 60);
+      }
+    };
+    window.updSet = function(exId, idx, field, val) { getDraftSets(exId)[idx][field] = val; };
+    window.addSet = function(exId) {
+      var arr = getDraftSets(exId);
+      var last = arr[arr.length - 1] || { w: "", r: "", rir: 1 };
+      arr.push({ w: last.w, r: last.r, rir: last.rir });
+      render();
+    };
+    window.delSet = function(exId, idx) {
+      var arr = getDraftSets(exId);
+      if (arr.length > 1) { arr.splice(idx, 1); render(); }
+    };
+    window.saveEx = function(exId) {
+      var arr = getDraftSets(exId);
+      var valid = [];
+      for (var i = 0; i < arr.length; i++) {
+        var w = parseFloat(arr[i].w), r = parseInt(arr[i].r, 10), rir = parseFloat(arr[i].rir);
+        if (!isNaN(w) && w > 0 && !isNaN(r) && r > 0) {
+          valid.push({ w: w, r: r, rir: isNaN(rir) ? 1 : rir });
+        }
+      }
+      if (!valid.length) { showToast("Въведи тежест и повторения поне за 1 серия.", "error"); return; }
+      state.logs.push({
+        id: "log_" + Date.now() + "_" + Math.floor(Math.random() * 1000),
+        date: state.sessionDate,
+        split: state.activeSplit,
+        exerciseId: exId,
+        sets: valid
+      });
+      delete state.draftSetsByEx[exId];
+      safeSet(STORAGE_LOGS, state.logs);
+      var sess = analyzeCurrentSession(state.activeSplit, state.sessionDate);
+      if (sess && sess.missedSlots.length === 0) {
+        state.showSessionAnalysis = true;
+        showToast("🎉 Сесията е завършена! Оценка: " + sess.grade);
+      } else {
+        var m = calcSessionMetrics(valid, getClosestBodyweight(state.sessionDate));
+        showToast("✓ Записано! e1RM: " + m.avgE1RM + " кг (" + m.relStrength + "× BW)");
+      }
+    };
+    window.delLog = function(id) {
+      state.logs = state.logs.filter(function(l) { return l.id !== id; });
+      safeSet(STORAGE_LOGS, state.logs);
+      showToast("Записът е изтрит.");
+    };
+    window.setChartEx = function(id) { state.chartExerciseId = id; render(); };
+    window.addWeight = function() {
+      var wEl = document.getElementById("wIn");
+      var dEl = document.getElementById("dIn");
+      var val = parseFloat(wEl ? wEl.value : "");
+      if (isNaN(val) || val < 40 || val > 200) { showToast("Въведи валидно тегло в кг.", "error"); return; }
+      state.weights.push({ id: "w_" + Date.now(), date: dEl.value || state.newWeightDate, weight: +val.toFixed(1) });
+      safeSet(STORAGE_WEIGHTS, state.weights);
+      showToast("Теглото (" + val.toFixed(1) + " кг) е записано!");
+    };
+    window.calMove = function(delta) {
+      state.calMonth += delta;
+      if (state.calMonth < 0) { state.calMonth = 11; state.calYear--; }
+      if (state.calMonth > 11) { state.calMonth = 0; state.calYear++; }
+      render();
+    };
+    window.calSelect = function(dateStr) { state.calSelectedDate = dateStr; render(); };
+    window.exportData = function() {
+      var payload = {
+        logs: state.logs,
+        weights: state.weights,
+        exNotes: state.exNotes,
+        slotDefaults: state.slotDefaults,
+        readinessByDate: state.readinessByDate
+      };
+      var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = "hypertrophy-os-backup-" + todayISO() + ".json";
+      a.click();
+      showToast("Архивният файл е свален!");
+    };
+    window.importData = function(e) {
+      var f = e.target.files[0];
+      if (!f) return;
+      var r = new FileReader();
+      r.onload = function(ev) {
+        try {
+          var p = JSON.parse(ev.target.result);
+          if (Array.isArray(p.logs)) state.logs = p.logs;
+          if (Array.isArray(p.weights)) state.weights = p.weights;
+          if (p.exNotes) state.exNotes = p.exNotes;
+          if (p.slotDefaults) state.slotDefaults = p.slotDefaults;
+          if (p.readinessByDate) state.readinessByDate = p.readinessByDate;
+          safeSet(STORAGE_LOGS, state.logs);
+          safeSet(STORAGE_WEIGHTS, state.weights);
+          safeSet(STORAGE_NOTES, state.exNotes);
+          safeSet(STORAGE_DEFAULTS, state.slotDefaults);
+          safeSet(STORAGE_READINESS, state.readinessByDate);
+          showToast("Данните са възстановени!");
+        } catch (err) { showToast("Грешен файл.", "error"); }
+      };
+      r.readAsText(f);
+    };
+    window.resetData = function() {
+      if (confirm("Изчистване на всички записи?")) {
+        state.logs = [];
+        state.weights = [];
+        state.draftSetsByEx = {};
+        state.readinessByDate = {};
+        state.showSessionAnalysis = false;
+        safeSet(STORAGE_LOGS, []);
+        safeSet(STORAGE_WEIGHTS, []);
+        safeSet(STORAGE_READINESS, {});
+        showToast("Дневникът е изчистен!");
+      }
+    };
+
+    function renderWorkoutTab() {
+      var activeSplitObj = WORKOUT_SPLITS[state.activeSplit];
+      var sess = analyzeCurrentSession(state.activeSplit, state.sessionDate);
+      var r = getReadiness(state.sessionDate);
+      var rv = getReadinessVerdict(r);
+      var html = "";
+
+      // Readiness Check & Apple Watch Sleep Score
+      html += '<div class="readiness-card">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">';
+      html += '<div style="font-size:13px;font-weight:800;color:#fff;">⌚ Готовност &amp; Apple Watch Sleep Score</div>';
+      html += '<span class="' + rv.badgeClass + '">' + rv.label + '</span>';
+      html += '</div>';
+      html += '<div class="readiness-grid">';
+      html += '<div><div class="kpi-label">Sleep Score (0–100)</div>';
+      html += '<input type="number" min="0" max="100" value="' + (r.sleepScore || "") + '" placeholder="напр. 84" style="width:100%;margin-top:6px;padding:6px 10px;font-size:13px;" oninput="setReadinessField(\'sleepScore\', this.value)" onblur="render()" /></div>';
+      html += '<div><div class="kpi-label">Енергия</div><div class="pill-group">';
+      html += '<button class="pill ' + (r.energy === "good" ? "active-green" : "") + '" onclick="setReadinessField(\'energy\',\'good\')">Добра</button>';
+      html += '<button class="pill ' + (r.energy === "mid" ? "active-amber" : "") + '" onclick="setReadinessField(\'energy\',\'mid\')">Средна</button>';
+      html += '<button class="pill ' + (r.energy === "tired" ? "active-red" : "") + '" onclick="setReadinessField(\'energy\',\'tired\')">Умора</button>';
+      html += '</div></div>';
+      html += '<div><div class="kpi-label">Мускулна треска</div><div class="pill-group">';
+      html += '<button class="pill ' + (r.soreness === "low" ? "active-green" : "") + '" onclick="setReadinessField(\'soreness\',\'low\')">Няма</button>';
+      html += '<button class="pill ' + (r.soreness === "mid" ? "active-amber" : "") + '" onclick="setReadinessField(\'soreness\',\'mid\')">Лека</button>';
+      html += '<button class="pill ' + (r.soreness === "high" ? "active-red" : "") + '" onclick="setReadinessField(\'soreness\',\'high\')">Силна</button>';
+      html += '</div></div>';
+      html += '</div>';
+      html += '<div class="guidance" style="margin-top:10px;">' + rv.advice + '</div>';
+      html += '</div>';
+
+      // Split Grid
+      html += '<div style="margin-top:16px;font-size:12px;font-weight:700;color:#94a3b8;text-transform:uppercase;">Избери тренировка за днес:</div>';
+      html += '<div class="split-grid">';
+      var keys = ["push", "pull", "legs"];
+      for (var k = 0; k < keys.length; k++) {
+        var sp = WORKOUT_SPLITS[keys[k]];
+        html += '<button class="split-card ' + (state.activeSplit === sp.id ? "active" : "") + '" onclick="setSplit(\'' + sp.id + '\')">';
+        html += '<div style="font-weight:800;font-size:13px;">' + sp.label + '</div>';
+        html += '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">' + sp.subtitle + '</div>';
+        html += '</button>';
+      }
+      html += '</div>';
+
+      // Session Analysis Bar / Panel
+      if (state.showSessionAnalysis) {
+        html += '<div class="analysis-card" id="sessionAnalysisPanel">';
+        html += '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between;">';
+        html += '<div style="display:flex;align-items:center;gap:12px;">';
+        html += '<div class="grade-circle ' + sess.gradeCls + '">' + sess.grade + '</div>';
+        html += '<div><div style="font-size:11px;color:#a5b4fc;font-weight:700;text-transform:uppercase;">Оценка на сесията</div>';
+        html += '<div style="font-size:17px;font-weight:800;color:#fff;">' + sess.splitLabel + ' • ' + sess.date + '</div>';
+        html += '<div style="font-size:11px;color:#94a3b8;">Тегло: ' + sess.bw + ' кг • ' + sess.wTrend.label + '</div></div></div>';
+        html += '<span class="badge">' + sess.completedSlots.length + ' / ' + sess.totalSlots + ' упражнения</span></div>';
+        html += '<div class="guidance">' + sess.verdict + '</div>';
+        html += '<div class="kpi-grid kpi-grid-4">';
+        html += '<div class="kpi-box"><div class="kpi-label">Прогрес (▲)</div><div class="kpi-val" style="color:#34d399;">' + sess.up + '</div></div>';
+        html += '<div class="kpi-box"><div class="kpi-label">Спад (▼)</div><div class="kpi-val" style="color:#fb7185;">' + sess.down + '</div></div>';
+        html += '<div class="kpi-box"><div class="kpi-label">Тонаж</div><div class="kpi-val" style="color:#a5b4fc;">' + sess.totalTon + ' кг</div></div>';
+        html += '<div class="kpi-box"><div class="kpi-label">Обем / BW</div><div class="kpi-val">' + sess.relVolume + '×</div></div>';
+        html += '</div>';
+        for (var ci = 0; ci < sess.completedSlots.length; ci++) {
+          var item = sess.completedSlots[ci];
+          html += '<div class="analysis-row"><div style="flex:1;min-width:200px;"><div style="font-weight:700;color:#fff;">' + item.name + '</div><div style="font-size:12px;color:#cbd5e1;">' + item.summary + '</div></div><span class="' + item.badgeClass + '">' + item.badgeText + '</span></div>';
+        }
+        if (sess.missedSlots.length) {
+          html += '<div style="margin-top:10px;padding:10px;border-radius:10px;background:rgba(245,158,11,0.1);border:1px solid rgba(245,158,11,0.35);font-size:12px;color:#fcd34d;">⚠️ <strong>Пропуснати:</strong> ' + sess.missedSlots.join(", ") + '</div>';
+        }
+        html += '<div style="text-align:right;margin-top:12px;"><button class="btn" onclick="toggleSessionAnalysis(false)">Скрий анализа</button></div>';
+        html += '</div>';
+      } else {
+        html += '<div style="margin-bottom:14px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;background:#0f172a;border:1px solid #1e293b;border-radius:12px;padding:10px 14px;">';
+        html += '<div style="font-size:12px;color:#cbd5e1;">Записани за днес: <strong style="color:#34d399;">' + sess.completedSlots.length + ' / ' + sess.totalSlots + '</strong> упражнения</div>';
+        html += '<button class="btn btn-emerald btn-sm" onclick="toggleSessionAnalysis(true)">📊 Завърши &amp; Оцени сесията</button>';
+        html += '</div>';
+      }
+
+      // Exercise Cards
+      for (var i = 0; i < activeSplitObj.slots.length; i++) {
+        var slot = activeSplitObj.slots[i];
+        var defId = state.slotDefaults[slot.slotId] || slot.defaultEx;
+        var exId = state.selectedExBySlot[slot.slotId] || defId;
+        var ex = EXERCISES_DB[exId];
+        var brief = getExerciseCoachBrief(exId);
+        var sets = getDraftSets(exId);
+        var savedToday = false;
+        for (var j = 0; j < state.logs.length; j++) {
+          var lg = state.logs[j];
+          if (lg.date === state.sessionDate && lg.split === state.activeSplit && slot.options.indexOf(lg.exerciseId) !== -1) {
+            savedToday = true;
+            break;
+          }
+        }
+
+        html += '<div class="card ' + (savedToday ? "saved-today" : "") + '">';
+        html += '<div class="card-header"><div style="flex:1;">';
+        html += '<div class="ex-meta">#' + (i + 1) + ' • ' + ex.category + (savedToday ? ' <span style="color:#34d399;font-weight:700;">• ✓ Записано днес</span>' : '') + '</div>';
+        if (slot.options.length > 1) {
+          html += '<select class="ex-select" onchange="changeSlot(\'' + slot.slotId + '\', this.value)">';
+          for (var o = 0; o < slot.options.length; o++) {
+            var oid = slot.options[o];
+            html += '<option value="' + oid + '" ' + (oid === exId ? "selected" : "") + '>' + EXERCISES_DB[oid].name + (oid === defId ? " (Основно)" : "") + '</option>';
+          }
+          html += '</select>';
+          if (exId !== defId) {
+            html += '<div style="margin-top:6px;"><button class="btn btn-sm" onclick="saveDefaultSlot(\'' + slot.slotId + '\', \'' + exId + '\')">★ Запази като основно</button></div>';
+          }
+        } else {
+          html += '<div class="ex-title">' + ex.name + '</div>';
+        }
+        html += '</div><span class="' + brief.badgeClass + '">' + brief.badgeText + '</span></div>';
+
+        // Coach Brief
+        html += '<div class="guidance"><div><strong>Последно:</strong> ' + brief.lastLine + '</div><p>' + brief.advice + '</p></div>';
+
+        // Persistent Note
+        html += '<input type="text" class="note-input" placeholder="📝 Бележка за уреда (напр. седалка 4, хват...) — пази се постоянно" value="' + (state.exNotes[exId] ? state.exNotes[exId].replace(/"/g, "&quot;") : "") + '" onchange="saveExNote(\'' + exId + '\', this.value)" />';
+
+        // Action row
+        html += '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">';
+        if (brief.hasHistory) {
+          html += '<button class="btn btn-sm" onclick="copyLastSession(\'' + exId + '\')">↺ Попълни от миналата сесия</button>';
+        }
+        if (ex.isBarbell) {
+          html += '<button class="btn btn-sm" onclick="togglePlates(\'' + exId + '\')">🏋️ Дискове (20 кг лост)</button>';
+        }
+        html += '</div>';
+
+        if (ex.isBarbell && state.showPlatesByEx[exId]) {
+          var firstW = sets[0] && sets[0].w ? sets[0].w : (brief.lastM ? brief.lastM.maxWeight : 60);
+          html += '<div class="plate-box"><strong>' + firstW + ' кг</strong> ➔ ' + calcPlatesPerSide(firstW) + '</div>';
+        }
+
+        html += '<div class="set-row set-header"><div>Серия</div><div>Тежест</div><div>Повт.</div><div>RIR</div><div></div></div>';
+        var rirOpts = [0, 0.5, 1, 1.5, 2, 3];
+        for (var sIdx = 0; sIdx < sets.length; sIdx++) {
+          var st = sets[sIdx];
+          html += '<div class="set-row">';
+          html += '<div style="font-weight:700;font-size:13px;color:#cbd5e1;">#' + (sIdx + 1) + '</div>';
+          html += '<div><input type="number" step="0.5" value="' + st.w + '" placeholder="кг" oninput="updSet(\'' + exId + '\',' + sIdx + ',\'w\',this.value)" /></div>';
+          html += '<div><input type="number" value="' + st.r + '" placeholder="повт." oninput="updSet(\'' + exId + '\',' + sIdx + ',\'r\',this.value)" /></div>';
+          html += '<div><select onchange="updSet(\'' + exId + '\',' + sIdx + ',\'rir\',this.value)">';
+          for (var ro = 0; ro < rirOpts.length; ro++) {
+            html += '<option value="' + rirOpts[ro] + '" ' + (Number(st.rir) === rirOpts[ro] ? "selected" : "") + '>' + rirOpts[ro] + '</option>';
+          }
+          html += '</select></div>';
+          html += '<div style="text-align:right;"><button class="btn btn-sm" onclick="delSet(\'' + exId + '\',' + sIdx + ')">✕</button></div>';
+          html += '</div>';
+        }
+
+        html += '<div class="card-footer">';
+        html += '<button class="btn" onclick="addSet(\'' + exId + '\')">+ Серия</button>';
+        html += '<button class="btn btn-primary" onclick="saveEx(\'' + exId + '\')">✓ Запиши &amp; Изчисли прогрес</button>';
+        html += '</div></div>';
+      }
+
+      html += '<button class="btn btn-emerald" style="width:100%;padding:13px;font-size:14px;" onclick="toggleSessionAnalysis(true)">📊 Завърши &amp; Виж оценката на сесията</button>';
+      return html;
+    }
+
+    function renderAnalyticsTab() {
+      var filtered = state.logs.filter(function(l) { return l.exerciseId === state.chartExerciseId; }).sort(function(a, b) { return a.date.localeCompare(b.date); });
+      var pts = [];
+      for (var i = 0; i < filtered.length; i++) {
+        var it = filtered[i];
+        var m = calcSessionMetrics(it.sets, getClosestBodyweight(it.date));
+        var prev = i > 0 ? calcSessionMetrics(filtered[i - 1].sets, getClosestBodyweight(filtered[i - 1].date)) : null;
+        var pct = prev && prev.avgE1RM > 0 ? +(((m.avgE1RM - prev.avgE1RM) / prev.avgE1RM) * 100).toFixed(1) : 0;
+        pts.push({
+          date: it.date,
+          avgE1RM: m.avgE1RM,
+          relStrength: m.relStrength,
+          pct: pct,
+          sum: it.sets.map(function(s) { return s.w + "×" + s.r; }).join(", ")
+        });
+      }
+
+      var html = '<div class="card" style="margin-top:16px;">';
+      html += '<div class="ex-title" style="margin-bottom:8px;">Графика на прогреса (Epley/Brzycki e1RM)</div>';
+      html += '<select class="ex-select" onchange="setChartEx(this.value)">';
+      var exKeys = Object.keys(EXERCISES_DB);
+      for (var e = 0; e < exKeys.length; e++) {
+        var ex = EXERCISES_DB[exKeys[e]];
+        html += '<option value="' + ex.id + '" ' + (ex.id === state.chartExerciseId ? "selected" : "") + '>' + ex.name + '</option>';
+      }
+      html += '</select>';
+      html += renderChartSVG(pts, "avgE1RM", " кг", "#6366f1");
+      if (pts.length) {
+        html += '<table><thead><tr><th>Дата</th><th>Серии</th><th>e1RM</th><th>× BW</th><th>Промяна</th></tr></thead><tbody>';
+        for (var r = 0; r < pts.length; r++) {
+          var row = pts[r];
+          html += '<tr><td>' + row.date + '</td><td>' + row.sum + '</td><td><strong>' + row.avgE1RM + ' кг</strong></td><td>' + row.relStrength + '×</td>';
+          html += '<td style="color:' + (row.pct > 0 ? "#34d399" : (row.pct < 0 ? "#fb7185" : "#94a3b8")) + ';font-weight:700;">' + (r === 0 ? "База" : (row.pct > 0 ? "+" : "") + row.pct + "%") + '</td></tr>';
+        }
+        html += '</tbody></table>';
+      }
+      html += '</div>';
+
+      // Weekly Hard Sets
+      var vol = getWeeklyHardSets();
+      var mKeys = Object.keys(vol);
+      html += '<div class="card"><div class="ex-title">Седмичен обем (Hard Sets, 0–3 RIR)</div>';
+      html += '<div style="font-size:11px;color:#94a3b8;margin-top:2px;">Последните 7 дни • Оптимум по Menno Henselmans: ~10–18 серии/мускул</div>';
+      for (var mIdx = 0; mIdx < mKeys.length; mIdx++) {
+        var mk = mKeys[mIdx];
+        var cnt = vol[mk];
+        var pctBar = Math.min(100, Math.round((cnt / 18) * 100));
+        var cls = cnt >= 10 && cnt <= 18 ? "opt" : (cnt > 18 ? "high" : "");
+        html += '<div class="vol-row"><div style="display:flex;justify-content:space-between;font-size:12px;"><span>' + mk + '</span><strong>' + cnt + ' серии</strong></div>';
+        html += '<div class="vol-bar-bg"><div class="vol-bar-fill ' + cls + '" style="width:' + pctBar + '%;"></div></div></div>';
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function renderWeightTab() {
+      var sortedW = state.weights.slice().sort(function(a, b) { return a.date.localeCompare(b.date); });
+      var curW = sortedW.length ? sortedW[sortedW.length - 1].weight : 70.0;
+      var trend = getWeightTrend();
+      var html = '<div class="card" style="margin-top:16px;">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">';
+      html += '<div class="ex-title">Лично тегло &amp; Тренд</div>';
+      html += '<span class="badge badge-indigo">' + trend.label + '</span></div>';
+      html += '<div class="kpi-grid kpi-grid-3">';
+      html += '<div class="kpi-box"><div class="kpi-label">Текущо тегло</div><div class="kpi-val">' + curW + ' кг</div></div>';
+      html += '<div class="kpi-box"><div class="kpi-label">Седмичен темп</div><div class="kpi-val" style="color:#34d399;">' + (trend.rate >= 0 ? "+" : "") + trend.rate + ' кг</div></div>';
+      html += '<div class="kpi-box"><div class="kpi-label">Записи</div><div class="kpi-val">' + sortedW.length + '</div></div>';
+      html += '</div>';
+      html += '<div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;align-items:center;">';
+      html += '<input id="dIn" type="date" value="' + state.newWeightDate + '" />';
+      html += '<input id="wIn" type="number" step="0.1" placeholder="Тегло (кг)" style="width:120px;" />';
+      html += '<button class="btn btn-emerald" onclick="addWeight()">+ Запиши</button></div>';
+      html += renderChartSVG(sortedW, "weight", " кг", "#10b981");
+      html += '</div>';
+      return html;
+    }
+
+    function renderCalendarTab() {
+      var months = ["Януари", "Февруари", "Март", "Април", "Май", "Юни", "Юли", "Август", "Септември", "Октомври", "Ноември", "Декември"];
+      var dows = ["Пн", "Вт", "Ср", "Чт", "Пт", "Сб", "Нд"];
+      var firstDay = new Date(state.calYear, state.calMonth, 1).getDay();
+      var offset = (firstDay + 6) % 7;
+      var daysInMonth = new Date(state.calYear, state.calMonth + 1, 0).getDate();
+
+      var byDate = {};
+      for (var i = 0; i < state.logs.length; i++) {
+        var lg = state.logs[i];
+        if (!byDate[lg.date]) byDate[lg.date] = {};
+        byDate[lg.date][lg.split] = true;
+      }
+
+      var html = '<div class="card" style="margin-top:16px;">';
+      html += '<div class="cal-header">';
+      html += '<button class="btn btn-sm" onclick="calMove(-1)">◀</button>';
+      html += '<div class="ex-title">' + months[state.calMonth] + ' ' + state.calYear + '</div>';
+      html += '<button class="btn btn-sm" onclick="calMove(1)">▶</button>';
+      html += '</div><div class="cal-grid">';
+      for (var d = 0; d < dows.length; d++) html += '<div class="cal-dow">' + dows[d] + '</div>';
+      for (var e = 0; e < offset; e++) html += '<div class="cal-day empty"></div>';
+      for (var day = 1; day <= daysInMonth; day++) {
+        var mm = (state.calMonth + 1 < 10 ? "0" : "") + (state.calMonth + 1);
+        var dd = (day < 10 ? "0" : "") + day;
+        var dStr = state.calYear + "-" + mm + "-" + dd;
+        var spMap = byDate[dStr] || {};
+        var isSel = state.calSelectedDate === dStr;
+        html += '<div class="cal-day ' + (isSel ? "selected" : "") + '" onclick="calSelect(\'' + dStr + '\')">';
+        html += '<div class="cal-day-num">' + day + '</div>';
+        html += '<div class="cal-tags">';
+        if (spMap.push) html += '<div class="cal-tag tag-push">PUSH</div>';
+        if (spMap.pull) html += '<div class="cal-tag tag-pull">PULL</div>';
+        if (spMap.legs) html += '<div class="cal-tag tag-legs">LEGS</div>';
+        html += '</div></div>';
+      }
+      html += '</div></div>';
+
+      // Details for selected date
+      var selLogs = state.logs.filter(function(l) { return l.date === state.calSelectedDate; });
+      var selR = state.readinessByDate[state.calSelectedDate];
+      var bw = getClosestBodyweight(state.calSelectedDate);
+
+      html += '<div class="card">';
+      html += '<div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px;">';
+      html += '<div class="ex-title">Тренировка на ' + state.calSelectedDate + '</div>';
+      if (selR && selR.sleepScore) {
+        html += '<span class="badge badge-indigo">⌚ Sleep Score: ' + selR.sleepScore + '</span>';
+      }
+      html += '</div>';
+
+      if (!selLogs.length) {
+        html += '<p style="font-size:13px;color:#94a3b8;">Почивен ден или няма записани упражнения за тази дата.</p>';
+      } else {
+        for (var s = 0; s < selLogs.length; s++) {
+          var item = selLogs[s];
+          var ex = EXERCISES_DB[item.exerciseId];
+          var m = calcSessionMetrics(item.sets, bw);
+          html += '<div class="analysis-row">';
+          html += '<div style="flex:1;min-width:200px;">';
+          html += '<div style="font-size:11px;color:#a5b4fc;font-weight:700;">' + item.split.toUpperCase() + '</div>';
+          html += '<div style="font-size:14px;font-weight:700;color:#fff;">' + (ex ? ex.name : item.exerciseId) + '</div>';
+          html += '<div style="font-size:12px;color:#cbd5e1;margin-top:2px;">' + item.sets.map(function(st) { return st.w + "кг × " + st.r + " (RIR " + st.rir + ")"; }).join(" | ") + '</div>';
+          html += '<div style="font-size:11px;color:#34d399;margin-top:2px;">e1RM: ' + m.avgE1RM + ' кг • ' + m.relStrength + '× BW • ~' + m.avgPct1RM + '% от 1RM</div>';
+          html += '</div>';
+          html += '<button class="btn btn-danger btn-sm" onclick="delLog(\'' + item.id + '\')">Изтрий</button>';
+          html += '</div>';
+        }
+      }
+      html += '</div>';
+      return html;
+    }
+
+    function render() {
+      var root = document.getElementById("app");
+      var activeSplitObj = WORKOUT_SPLITS[state.activeSplit];
+      var bodyHtml = "";
+      if (state.activeTab === "workout") bodyHtml = renderWorkoutTab();
+      else if (state.activeTab === "analytics") bodyHtml = renderAnalyticsTab();
+      else if (state.activeTab === "bulk") bodyHtml = renderWeightTab();
+      else if (state.activeTab === "history") bodyHtml = renderCalendarTab();
+
+      var toastHtml = state.toast ? '<div class="toast ' + (state.toast.type === "error" ? "error" : "") + '">' + state.toast.msg + '</div>' : "";
+
+      var logoSvg = '<svg class="brand-logo" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">' +
+        '<defs><linearGradient id="hbg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#0b1120"/><stop offset="100%" stop-color="#1e1b4b"/></linearGradient>' +
+        '<linearGradient id="hacc" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#6366f1"/><stop offset="100%" stop-color="#10b981"/></linearGradient></defs>' +
+        '<rect width="512" height="512" rx="112" fill="url(#hbg)"/>' +
+        '<rect x="24" y="24" width="464" height="464" rx="92" fill="none" stroke="url(#hacc)" stroke-width="10" stroke-opacity="0.5"/>' +
+        '<g fill="url(#hacc)"><rect x="92" y="236" width="328" height="40" rx="20"/><rect x="116" y="160" width="44" height="192" rx="18"/><rect x="352" y="160" width="44" height="192" rx="18"/><rect x="66" y="194" width="36" height="124" rx="14"/><rect x="410" y="194" width="36" height="124" rx="14"/></g>' +
+        '<path d="M168 388 L224 340 L282 364 L344 306" fill="none" stroke="#34d399" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>' +
+        '<circle cx="344" cy="306" r="12" fill="#34d399"/></svg>';
+
+      var headerHtml = '<header><div class="header-top"><div class="brand">' + logoSvg +
+        '<div><div>HypertrophyOS <span style="font-weight:400;color:#a5b4fc;font-size:13px;">• PPL</span></div>' +
+        '<div class="sub-brand">Evidence-Based • Epley/Brzycki • Calendar</div></div></div>' +
+        '<div class="toolbar">' +
+        '<button class="btn" onclick="exportData()">⬇ Export</button>' +
+        '<button class="btn" onclick="document.getElementById(\'impFile\').click()">⬆ Import</button>' +
+        '<input id="impFile" type="file" accept=".json" style="display:none;" onchange="importData(event)" />' +
+        '<button class="btn btn-danger" onclick="resetData()">Reset</button>' +
+        '</div></div>' +
+        '<div class="tabs">' +
+        '<button class="tab ' + (state.activeTab === "workout" ? "active" : "") + '" onclick="setTab(\'workout\')">1. Тренировка</button>' +
+        '<button class="tab ' + (state.activeTab === "analytics" ? "active" : "") + '" onclick="setTab(\'analytics\')">2. Графики (%)</button>' +
+        '<button class="tab ' + (state.activeTab === "bulk" ? "active" : "") + '" onclick="setTab(\'bulk\')">3. Тегло</button>' +
+        '<button class="tab ' + (state.activeTab === "history" ? "active" : "") + '" onclick="setTab(\'history\')">4. История (Календар)</button>' +
+        '</div></header>';
+
+      var bannerHtml = '<div class="banner"><div>' +
+        '<div style="font-size:11px;color:#94a3b8;">Активна тренировка:</div>' +
+        '<div style="font-size:15px;font-weight:800;color:#a5b4fc;">' + activeSplitObj.label + '</div>' +
+        '<div style="font-size:11px;color:#64748b;">Ротация 3 ON / 1 OFF • ' + activeSplitObj.subtitle + '</div></div>' +
+        '<div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap;">' +
+        '<select onchange="setSplit(this.value)" style="font-size:12px;padding:6px 8px;">' +
+        '<option value="push" ' + (state.activeSplit === "push" ? "selected" : "") + '>PUSH (Бутащи)</option>' +
+        '<option value="pull" ' + (state.activeSplit === "pull" ? "selected" : "") + '>PULL (Дърпащи)</option>' +
+        '<option value="legs" ' + (state.activeSplit === "legs" ? "selected" : "") + '>LEGS (Крака)</option>' +
+        '</select>' +
+        '<input type="date" value="' + state.sessionDate + '" onchange="setDate(this.value)" style="font-size:12px;padding:6px 8px;" />' +
+        '</div></div>';
+
+      root.innerHTML = toastHtml + headerHtml + '<div class="container">' + bannerHtml + bodyHtml + '</div>';
+    }
+
+    render();
+  </script>
+</body>
+</html>
